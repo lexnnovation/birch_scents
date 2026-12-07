@@ -40,11 +40,12 @@ Route::middleware('throttle:300,1')->group(function () {
     Route::get('products/{product}', [CatalogController::class, 'show']);
 });
 
-// Customer routes — own data only.
-Route::middleware('auth.supabase')->group(function () {
+// Customer routes — own data only. Throttled per user (limiters defined in
+// AppServiceProvider); checkout is tighter still.
+Route::middleware(['auth.supabase', 'throttle:customer'])->group(function () {
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{orderNumber}', [OrderController::class, 'show']);
-    Route::post('checkout', [CheckoutController::class, 'store']);
+    Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::get('me', [ProfileController::class, 'show']);
     Route::patch('me', [ProfileController::class, 'update']);
 });

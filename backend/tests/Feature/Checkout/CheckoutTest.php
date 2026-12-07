@@ -163,3 +163,20 @@ it('sums multiple line items correctly in one transaction', function () {
     $this->assertDatabaseHas('orders', ['order_number' => $orderNumber, 'subtotal_pesewas' => $expectedSubtotal]);
     $this->assertDatabaseCount('order_items', 2);
 });
+
+it('rate-limits checkout per user', function () {
+    $user = User::factory()->create(['supabase_id' => (string) Str::uuid()]);
+    $token = tokenFor($user->supabase_id);
+
+    // Invalid payloads still count toward the limit, and fail fast at 422
+    // without touching Paystack.
+    foreach (range(1, 10) as $_) {
+        $this->withToken($token)->postJson('/api/v1/checkout', ['items' => []])->assertStatus(422);
+    }
+
+    $this->withToken($token)->postJson('/api/v1/checkout', ['items' => []])->assertStatus(429);
+
+    // A different user has their own counter.
+    $other = User::factory()->create(['supabase_id' => (string) Str::uuid()]);
+    $this->withToken(tokenFor($other->supabase_id, ['email' => 'other@example.com']))->postJson('/api/v1/checkout', ['items' => []])->assertStatus(422);
+});

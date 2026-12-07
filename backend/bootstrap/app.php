@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,6 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.supabase' => VerifySupabaseJwt::class,
             'admin' => EnsureAdmin::class,
         ]);
+
+        // Laravel sorts throttle middleware ahead of unknown middleware, so
+        // without this the per-user rate limiters run before the JWT is
+        // verified, see no user, and fall back to IP (one shared counter for
+        // everyone behind a mobile carrier's NAT).
+        $middleware->prependToPriorityList(
+            before: ThrottleRequests::class,
+            prepend: VerifySupabaseJwt::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
