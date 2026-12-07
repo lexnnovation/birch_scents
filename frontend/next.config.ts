@@ -11,6 +11,23 @@ const nextConfig: NextConfig = {
   // LAN IPs are listed so switching networks doesn't silently reintroduce
   // this — add a third here if another one shows up.
   allowedDevOrigins: ["192.168.0.129", "192.168.0.171"],
+  poweredByHeader: false,
+  // Baseline security headers. No CSP yet: Paystack's redirect and the
+  // Supabase/Google auth flows would each need allow-listing, so it's
+  // deferred rather than risked at launch.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
