@@ -15,7 +15,30 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Not found" };
-  return { title: product.name, description: product.description };
+  // Own share preview per product (WhatsApp, Instagram, X), otherwise links
+  // fall back to the generic site-wide card. Relative image paths resolve
+  // against metadataBase in the root layout.
+  const image = product.imageUrl ?? product.gallery[0];
+  const shareTitle = `${product.name} · Birchscents`;
+  const images = image ? [{ url: image, alt: product.name }] : undefined;
+  return {
+    title: product.name,
+    description: product.description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: {
+      type: "website",
+      title: shareTitle,
+      description: product.tagline || product.description,
+      url: `/products/${product.slug}`,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description: product.tagline || product.description,
+      images,
+    },
+  };
 }
 
 export default async function ProductPage({ params }: Params) {
