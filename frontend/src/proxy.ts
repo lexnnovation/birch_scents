@@ -15,6 +15,13 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Anonymous visitors carry no Supabase auth cookie, so there is nothing to
+  // refresh: skip building a client at all.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+  if (!hasAuthCookie) return response;
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -34,10 +41,12 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Re-validates against Supabase and refreshes the token if needed; the
-  // return value is discarded — its only job is triggering the cookie writes
-  // above via setAll().
-  await supabase.auth.getUser();
+  // Refreshes the token if it has expired (triggering the cookie writes above
+  // via setAll()), then verifies it locally against Supabase's cached public
+  // key (ES256). Unlike getUser(), this doesn't call Supabase Auth on every
+  // request, which counted toward Supabase egress. The return value is
+  // discarded; Laravel re-verifies the token on every API call anyway.
+  await supabase.auth.getClaims();
 
   return response;
 }

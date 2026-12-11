@@ -15,22 +15,24 @@ interface UseUserState {
   loading: boolean;
 }
 
-function toSessionUser(user: {
-  id: string;
-  email?: string;
-  user_metadata?: Record<string, unknown>;
-} | null): SessionUser | null {
-  if (!user || !user.email) return null;
-  const meta = user.user_metadata ?? {};
-  const name = (meta.name as string | undefined) ?? (meta.full_name as string | undefined) ?? null;
-  return { id: user.id, email: user.email, name };
+function toSessionUser(
+  id: string | undefined,
+  email: string | undefined,
+  meta: Record<string, unknown> | undefined,
+): SessionUser | null {
+  if (!id || !email) return null;
+  const name =
+    (meta?.name as string | undefined) ?? (meta?.full_name as string | undefined) ?? null;
+  return { id, email, name };
 }
 
 /**
  * The real Supabase session (CLAUDE.md §6), replacing the Phase 5 mock auth
- * store. Uses `getUser()` on load — it re-validates against Supabase rather
- * than trusting a possibly-stale local session — then stays in sync via
- * `onAuthStateChange` for sign-in/sign-out/token-refresh events.
+ * store. Uses `getClaims()` on load: it refreshes an expired session, then
+ * verifies the token locally against Supabase's cached public key instead of
+ * calling Supabase Auth on every page load (that counted toward egress). Then
+ * it stays in sync via `onAuthStateChange` for sign-in/sign-out/token-refresh
+ * events. Laravel still fully verifies the token on every API call.
  */
 export function useUser(): UseUserState {
   const [state, setState] = useState<UseUserState>({ user: null, loading: true });
@@ -39,14 +41,28 @@ export function useUser(): UseUserState {
     const supabase = createClient();
     let active = true;
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setState({ user: toSessionUser(data.user), loading: false });
+    supabase.auth.getClaims().then(({ data }) => {
+      const claims = data?.claims;
+      if (active)
+        setState({
+          user: toSessionUser(
+            claims?.sub,
+            claims?.email as string | undefined,
+            claims?.user_metadata as Record<string, unknown> | undefined,
+          ),
+          loading: false,
+        });
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setState({ user: toSessionUser(session?.user ?? null), loading: false });
+      const user = session?.user;
+      if (active)
+        setState({
+          user: toSessionUser(user?.id, user?.email, user?.user_metadata),
+          loading: false,
+        });
     });
 
     return () => {
