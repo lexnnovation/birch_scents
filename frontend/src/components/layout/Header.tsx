@@ -11,6 +11,7 @@ export const primaryNav = [
   { label: "Room Sprays", href: "/shop/room-sprays" },
   { label: "Fragrance Oils", href: "/shop/fragrance-oils" },
   { label: "Humidifiers", href: "/shop/humidifiers" },
+  { label: "Promotions", href: "/promotions" },
   { label: "For Wholesalers", href: "/#for-wholesalers" },
 ];
 

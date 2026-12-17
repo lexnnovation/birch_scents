@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { useCart, cartSubtotal } from "@/stores/cart";
+import { useCart, cartSubtotal, cartLineKey } from "@/stores/cart";
 import { useUser } from "@/lib/supabase/use-user";
 import { useHydrated } from "@/lib/use-hydrated";
 import { checkout, DELIVERY_FEE_PESEWAS } from "@/lib/api/checkout";
@@ -223,9 +223,13 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
           <h2 className="font-heading text-lg font-bold">Order summary</h2>
           <div className="mt-4 space-y-3">
             {items.map((i) => (
-              <div key={i.variantId} className="flex justify-between gap-3 text-sm">
+              <div key={cartLineKey(i)} className="flex justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">
-                  {i.quantity} × {i.productName} <span className="text-xs">({i.variantLabel})</span>
+                  {i.quantity} × {i.productName}{" "}
+                  <span className="text-xs">
+                    ({i.variantLabel}
+                    {i.isNameYourPrice && ", your price"})
+                  </span>
                 </span>
                 <span className="tabular-nums">
                   {formatPesewas(i.unitPricePesewas * i.quantity)}
@@ -256,7 +260,13 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               )}
             </div>
           )}
-          <Button type="submit" variant="brand" size="pill" className="mt-6 w-full" disabled={placing}>
+          <Button
+            type="submit"
+            variant="brand"
+            size="pill"
+            className="mt-6 w-full"
+            disabled={placing}
+          >
             {placing ? "Opening payment…" : "Place order"}
           </Button>
           <p className="text-muted-foreground mt-3 text-center text-xs">

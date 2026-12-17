@@ -23,6 +23,30 @@ export function formatPesewas(pesewas: number): string {
   return `GH₵ ${CEDIS.format(pesewas / 100)}`;
 }
 
+/**
+ * Parse a shopper-typed cedi amount ("180", "180.5", "GH₵ 1,180.50") into
+ * integer pesewas, using string arithmetic only — never a float. Returns null
+ * for anything that isn't a plain amount with at most two decimals.
+ */
+export function parseCedisToPesewas(input: string): number | null {
+  const cleaned = input.replace(/GH₵|,|\s/g, "");
+  const match = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(cleaned);
+  if (!match) return null;
+  const [, cedis, fraction = ""] = match;
+  return parseInt(cedis, 10) * 100 + parseInt(fraction.padEnd(2, "0"), 10);
+}
+
+/**
+ * Integer pesewas as a plain cedi amount for an input box: 25000 -> "250",
+ * 25050 -> "250.50". Integer arithmetic only; the reverse is
+ * `parseCedisToPesewas`. Not for display — use `formatPesewas` for that.
+ */
+export function pesewasToCedisInput(pesewas: number): string {
+  const cedis = Math.trunc(pesewas / 100);
+  const rest = pesewas % 100;
+  return rest === 0 ? String(cedis) : `${cedis}.${String(rest).padStart(2, "0")}`;
+}
+
 /** Compute a whole-number discount percentage from compare-at and current price. */
 export function discountPercent(
   pricePesewas: number,

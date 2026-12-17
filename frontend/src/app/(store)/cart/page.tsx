@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCart, cartSubtotal } from "@/stores/cart";
+import { useCart, cartSubtotal, cartLineKey } from "@/stores/cart";
 import { CartLineItem } from "@/components/cart/CartLineItem";
 import { Button } from "@/components/ui/button";
 import { formatPesewas } from "@/lib/money";
@@ -28,7 +28,7 @@ export default function CartPage() {
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
           <div className="space-y-6">
             {list.map((i) => (
-              <CartLineItem key={i.variantId} item={i} />
+              <CartLineItem key={cartLineKey(i)} item={i} />
             ))}
           </div>
           <aside className="border-border bg-secondary/40 h-fit rounded-2xl border p-6">

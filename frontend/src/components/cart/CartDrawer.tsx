@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { useCart, cartSubtotal, cartCount } from "@/stores/cart";
+import { useCart, cartSubtotal, cartCount, cartLineKey } from "@/stores/cart";
 import { formatPesewas } from "@/lib/money";
 import { useHydrated } from "@/lib/use-hydrated";
 import { CartLineItem } from "./CartLineItem";
@@ -34,7 +34,7 @@ export function CartDrawer() {
           <>
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               {list.map((i) => (
-                <CartLineItem key={i.variantId} item={i} onNavigate={closeCart} />
+                <CartLineItem key={cartLineKey(i)} item={i} onNavigate={closeCart} />
               ))}
             </div>
             <SheetFooter className="border-border border-t">

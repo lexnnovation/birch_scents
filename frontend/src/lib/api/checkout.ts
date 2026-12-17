@@ -19,13 +19,19 @@ export interface CheckoutResult {
 /**
  * Submits the cart for server-side re-pricing/validation and Paystack
  * initialization (CLAUDE.md §8, §9). The server recomputes every price and
- * the total — this function sends only variantId/quantity, never money.
+ * the total. A shop-price line sends only variantId/quantity. A Name Your
+ * Price line also sends the customer's offer, which the server range-checks
+ * against the variant's minimum and normal price.
  */
 export function checkout(items: CartItem[], delivery: DeliveryDetails): Promise<CheckoutResult> {
   return apiFetch<{ data: CheckoutResult }>("/checkout", {
     method: "POST",
     body: {
-      items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+      items: items.map((i) => ({
+        variantId: i.variantId,
+        quantity: i.quantity,
+        ...(i.isNameYourPrice ? { offerPesewas: i.unitPricePesewas } : {}),
+      })),
       delivery,
     },
   }).then((res) => res.data);

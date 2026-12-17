@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, Minus, Plus } from "lucide-react";
 import type { CartItem } from "@/types";
-import { useCart } from "@/stores/cart";
+import { useCart, cartLineKey } from "@/stores/cart";
 import { formatPesewas } from "@/lib/money";
 import { getCategoryImage } from "@/lib/placeholder";
 
 export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?: () => void }) {
   const updateQty = useCart((s) => s.updateQty);
   const remove = useCart((s) => s.remove);
+  const key = cartLineKey(item);
 
   return (
     <div className="flex gap-3">
@@ -37,15 +38,14 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
           >
             {item.productName}
           </Link>
-          <button
-            aria-label="Remove item"
-            onClick={() => remove(item.variantId)}
-            className="shrink-0"
-          >
+          <button aria-label="Remove item" onClick={() => remove(key)} className="shrink-0">
             <X className="text-muted-foreground hover:text-foreground size-4" />
           </button>
         </div>
-        <p className="text-muted-foreground text-xs">{item.variantLabel}</p>
+        <p className="text-muted-foreground text-xs">
+          {item.variantLabel}
+          {item.isNameYourPrice && <> · Your price, {formatPesewas(item.unitPricePesewas)} each</>}
+        </p>
         <div
           className="mt-2 flex flex-wrap items-center justify-between gap-2"
           aria-live="polite"
@@ -58,7 +58,7 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
             <button
               type="button"
               aria-label="Decrease quantity"
-              onClick={() => updateQty(item.variantId, item.quantity - 1)}
+              onClick={() => updateQty(key, item.quantity - 1)}
               className="px-2.5 py-1.5"
             >
               <Minus className="size-3.5" />
@@ -67,7 +67,7 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
             <button
               type="button"
               aria-label="Increase quantity"
-              onClick={() => updateQty(item.variantId, item.quantity + 1)}
+              onClick={() => updateQty(key, item.quantity + 1)}
               className="px-2.5 py-1.5"
             >
               <Plus className="size-3.5" />

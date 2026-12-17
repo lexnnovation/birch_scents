@@ -20,7 +20,9 @@ export default function ConfirmationPage() {
 
   useEffect(() => {
     if (!authLoading && !isSignedIn) {
-      router.replace(`/login?redirectTo=${encodeURIComponent(`/orders/confirmation/${orderNumber}`)}`);
+      router.replace(
+        `/login?redirectTo=${encodeURIComponent(`/orders/confirmation/${orderNumber}`)}`,
+      );
     }
   }, [authLoading, isSignedIn, router, orderNumber]);
 
@@ -84,7 +86,11 @@ export default function ConfirmationPage() {
           {order.items.map((i) => (
             <div key={i.id} className="flex justify-between gap-3 text-sm">
               <span className="text-muted-foreground">
-                {i.quantity} × {i.productName} <span className="text-xs">({i.variantLabel})</span>
+                {i.quantity} × {i.productName}{" "}
+                <span className="text-xs">
+                  ({i.variantLabel}
+                  {i.isNameYourPrice && ", your price"})
+                </span>
               </span>
               <span className="tabular-nums">{formatPesewas(i.lineTotalPesewas)}</span>
             </div>

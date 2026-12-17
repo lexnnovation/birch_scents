@@ -30,6 +30,12 @@ export interface ProductVariant {
   pricePesewas: number;
   /** Optional "was" price in pesewas for discount display; null when not on sale. */
   compareAtPesewas: number | null;
+  /**
+   * Name Your Price floor in pesewas; null when the variant isn't on that
+   * promo. The normal `pricePesewas` is the ceiling. Offered only on the
+   * promotions page — the shop always sells at `pricePesewas`.
+   */
+  minOfferPesewas: number | null;
   stock: number;
   isActive: boolean;
 }
@@ -50,6 +56,12 @@ export interface Product {
   variants: ProductVariant[];
 }
 
+/** When a time-limited promotion runs. ISO 8601 UTC; the end is inclusive. */
+export interface PromotionWindow {
+  startsAt: string;
+  endsAt: string;
+}
+
 /* -------------------------------- Cart --------------------------------- */
 
 /** A line stored client-side in the cart (Zustand + localStorage). */
@@ -61,8 +73,15 @@ export interface CartItem {
   categorySlug: string;
   variantLabel: string;
   imageUrl: string | null;
+  /** For a Name Your Price line, the customer's chosen price; otherwise the shop price. */
   unitPricePesewas: number;
   quantity: number;
+  /**
+   * True for a Name Your Price line. Such a line sits apart from a shop-price
+   * line for the same variant (see `cartLineKey`). Optional so carts saved
+   * before this field existed still load.
+   */
+  isNameYourPrice?: boolean;
 }
 
 /* -------------------------------- Orders ------------------------------- */
@@ -76,6 +95,7 @@ export interface OrderItem {
   unitPricePesewas: number;
   quantity: number;
   lineTotalPesewas: number;
+  isNameYourPrice: boolean;
   imageUrl: string | null;
 }
 

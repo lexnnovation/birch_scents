@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { CartItem } from "@/types";
 
 /**
- * Client-side cart (CLAUDE.md §1). Items are keyed by variantId; money stays in
+ * Client-side cart (CLAUDE.md §1). Lines are keyed by `cartLineKey`; money stays in
  * integer pesewas. Only `items` is persisted to localStorage — drawer state is
  * ephemeral. The server re-prices everything at checkout, so this is never
  * trusted as the source of truth for totals.
@@ -21,14 +21,23 @@ interface CartState {
    */
   pendingOrderNumber: string | null;
   add: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  updateQty: (variantId: string, quantity: number) => void;
-  remove: (variantId: string) => void;
+  /** Takes a `cartLineKey`. */
+  updateQty: (lineKey: string, quantity: number) => void;
+  /** Takes a `cartLineKey`. */
+  remove: (lineKey: string) => void;
   clear: () => void;
   setPendingOrder: (orderNumber: string | null) => void;
   openCart: () => void;
   closeCart: () => void;
   setOpen: (open: boolean) => void;
 }
+
+/**
+ * One cart line per variant at the shop price, plus at most one Name Your
+ * Price line for the same variant, so the two prices never merge.
+ */
+export const cartLineKey = (item: Pick<CartItem, "variantId" | "isNameYourPrice">) =>
+  item.isNameYourPrice ? `${item.variantId}:nyp` : item.variantId;
 
 export const useCart = create<CartState>()(
   persist(
@@ -38,23 +47,27 @@ export const useCart = create<CartState>()(
       pendingOrderNumber: null,
       add: (item, qty = 1) =>
         set((s) => {
-          const existing = s.items.find((i) => i.variantId === item.variantId);
+          const key = cartLineKey(item);
+          const existing = s.items.find((i) => cartLineKey(i) === key);
+          // Re-adding a Name Your Price item takes the newest offer.
           const items = existing
             ? s.items.map((i) =>
-                i.variantId === item.variantId ? { ...i, quantity: i.quantity + qty } : i,
+                cartLineKey(i) === key
+                  ? { ...i, unitPricePesewas: item.unitPricePesewas, quantity: i.quantity + qty }
+                  : i,
               )
             : [...s.items, { ...item, quantity: qty }];
           return { items, isOpen: true };
         }),
-      updateQty: (variantId, quantity) =>
+      updateQty: (lineKey, quantity) =>
         set((s) => ({
           items:
             quantity <= 0
-              ? s.items.filter((i) => i.variantId !== variantId)
-              : s.items.map((i) => (i.variantId === variantId ? { ...i, quantity } : i)),
+              ? s.items.filter((i) => cartLineKey(i) !== lineKey)
+              : s.items.map((i) => (cartLineKey(i) === lineKey ? { ...i, quantity } : i)),
         })),
-      remove: (variantId) =>
-        set((s) => ({ items: s.items.filter((i) => i.variantId !== variantId) })),
+      remove: (lineKey) =>
+        set((s) => ({ items: s.items.filter((i) => cartLineKey(i) !== lineKey) })),
       clear: () => set({ items: [], pendingOrderNumber: null }),
       setPendingOrder: (orderNumber) => set({ pendingOrderNumber: orderNumber }),
       openCart: () => set({ isOpen: true }),
