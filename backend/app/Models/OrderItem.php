@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'unit_price_pesewas',
     'quantity',
     'line_total_pesewas',
+    'is_name_your_price',
 ])]
 class OrderItem extends Model
 {
@@ -23,6 +24,7 @@ class OrderItem extends Model
             'unit_price_pesewas' => 'integer',
             'quantity' => 'integer',
             'line_total_pesewas' => 'integer',
+            'is_name_your_price' => 'boolean',
         ];
     }
 

@@ -16,6 +16,7 @@ class ProductVariantResource extends JsonResource
             'sku' => $this->sku,
             'pricePesewas' => $this->price_pesewas,
             'compareAtPesewas' => $this->compare_at_pesewas,
+            'minOfferPesewas' => $this->min_offer_pesewas,
             'stock' => $this->stock,
             'isActive' => $this->is_active,
         ];

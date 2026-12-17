@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaystackWebhookController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PromotionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +39,7 @@ Route::middleware('throttle:300,1')->group(function () {
     Route::get('categories', [CatalogController::class, 'categories']);
     Route::get('products', [CatalogController::class, 'products']);
     Route::get('products/{product}', [CatalogController::class, 'show']);
+    Route::get('promotions/name-your-price', [PromotionController::class, 'nameYourPrice']);
 });
 
 // Customer routes — own data only. Throttled per user (limiters defined in

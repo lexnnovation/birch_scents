@@ -18,6 +18,9 @@ class CheckoutRequest extends FormRequest
             'items' => ['required', 'array', 'min:1'],
             'items.*.variantId' => ['required', 'string', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
+            // Name Your Price lines only: the customer's chosen unit price.
+            // Range-checked against the variant in CheckoutService.
+            'items.*.offerPesewas' => ['nullable', 'integer', 'min:1'],
             'delivery' => ['required', 'array'],
             'delivery.name' => ['required', 'string', 'max:255'],
             'delivery.phone' => ['required', 'string', 'max:30'],

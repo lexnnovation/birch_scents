@@ -17,6 +17,7 @@ class OrderItemResource extends JsonResource
             'unitPricePesewas' => $this->unit_price_pesewas,
             'quantity' => $this->quantity,
             'lineTotalPesewas' => $this->line_total_pesewas,
+            'isNameYourPrice' => $this->is_name_your_price,
             'imageUrl' => $this->variant?->product?->image_url,
         ];
     }

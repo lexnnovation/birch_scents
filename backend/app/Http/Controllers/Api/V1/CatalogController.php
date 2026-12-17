@@ -78,6 +78,19 @@ class CatalogController extends Controller
             $products = array_filter($products, fn ($p) => $p['isFeatured'] === $featured);
         }
 
+        if (array_key_exists('nameYourPrice', $data)) {
+            $wanted = filter_var($data['nameYourPrice'], FILTER_VALIDATE_BOOLEAN);
+            $products = array_filter($products, function ($p) use ($wanted) {
+                foreach ($p['variants'] as $v) {
+                    if (($v['minOfferPesewas'] ?? null) !== null) {
+                        return $wanted;
+                    }
+                }
+
+                return ! $wanted;
+            });
+        }
+
         if (! empty($data['search'])) {
             // Matching in PHP rather than SQL removes the LIKE-pattern problem
             // altogether: the term is compared as literal text, so a "%" or "_"

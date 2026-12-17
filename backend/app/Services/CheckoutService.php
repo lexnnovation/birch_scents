@@ -21,7 +21,10 @@ use Illuminate\Support\Str;
  */
 class CheckoutService
 {
-    public function __construct(private readonly PaystackService $paystackService) {}
+    public function __construct(
+        private readonly PaystackService $paystackService,
+        private readonly NameYourPriceWindow $nameYourPriceWindow,
+    ) {}
 
     /** @return array{order: Order, authorizationUrl: string, accessCode: string} */
     public function checkout(User $user, array $items, array $delivery): array
@@ -37,6 +40,7 @@ class CheckoutService
 
             $subtotal = 0;
             $lines = [];
+            $quantityByVariant = [];
 
             foreach ($items as $item) {
                 $variant = $variants->get($item['variantId']);
@@ -47,16 +51,29 @@ class CheckoutService
 
                 $quantity = (int) $item['quantity'];
 
-                if ($variant->stock < $quantity) {
+                // The same variant can arrive twice — once at the shop price,
+                // once as a Name Your Price line — and both draw on one stock.
+                $quantityByVariant[$variant->id] = ($quantityByVariant[$variant->id] ?? 0) + $quantity;
+
+                if ($variant->stock < $quantityByVariant[$variant->id]) {
                     throw new CheckoutFailedException(
                         "Insufficient stock for {$variant->product->name} ({$variant->label}).",
                     );
                 }
 
-                $lineTotal = $variant->price_pesewas * $quantity;
+                $offer = $item['offerPesewas'] ?? null;
+                $unitPrice = $offer === null ? $variant->price_pesewas : $this->checkedOffer($variant, (int) $offer);
+
+                $lineTotal = $unitPrice * $quantity;
                 $subtotal += $lineTotal;
 
-                $lines[] = ['variant' => $variant, 'quantity' => $quantity, 'lineTotal' => $lineTotal];
+                $lines[] = [
+                    'variant' => $variant,
+                    'quantity' => $quantity,
+                    'unitPrice' => $unitPrice,
+                    'lineTotal' => $lineTotal,
+                    'isNameYourPrice' => $offer !== null,
+                ];
             }
 
             $deliveryFee = config('checkout.delivery_fee_pesewas');
@@ -81,9 +98,10 @@ class CheckoutService
                     'product_variant_id' => $line['variant']->id,
                     'product_name' => $line['variant']->product->name,
                     'variant_label' => $line['variant']->label,
-                    'unit_price_pesewas' => $line['variant']->price_pesewas,
+                    'unit_price_pesewas' => $line['unitPrice'],
                     'quantity' => $line['quantity'],
                     'line_total_pesewas' => $line['lineTotal'],
+                    'is_name_your_price' => $line['isNameYourPrice'],
                 ]);
             }
 
@@ -116,6 +134,33 @@ class CheckoutService
                 'accessCode' => $init['accessCode'],
             ];
         });
+    }
+
+    /**
+     * A customer-chosen unit price is only accepted for a variant on the Name
+     * Your Price promo, and only from its minimum up to its normal price. The
+     * range is read from the database here, never from the request.
+     */
+    private function checkedOffer(ProductVariant $variant, int $offer): int
+    {
+        $name = "{$variant->product->name} ({$variant->label})";
+
+        if (! $this->nameYourPriceWindow->isOpen()) {
+            $from = $this->nameYourPriceWindow->startsAt()->setTimezone('Africa/Accra')->format('j F');
+            $to = $this->nameYourPriceWindow->endsAt()->setTimezone('Africa/Accra')->format('j F');
+
+            throw new CheckoutFailedException("Name Your Price runs from {$from} to {$to}, so {$name} can't be bought at a price you choose right now. Please remove it from your cart.");
+        }
+
+        if (! $variant->isNameYourPrice()) {
+            throw new CheckoutFailedException("{$name} is no longer available at a price you choose. Please remove it and add it again.");
+        }
+
+        if ($offer < $variant->min_offer_pesewas || $offer > $variant->price_pesewas) {
+            throw new CheckoutFailedException("The price you chose for {$name} is outside the allowed range. Please update it and try again.");
+        }
+
+        return $offer;
     }
 
     private function generateOrderNumber(): string
