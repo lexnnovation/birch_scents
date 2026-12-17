@@ -52,7 +52,9 @@ it('validates product creation input', function () {
 
     $this->withToken($token)->postJson('/api/v1/bo/products', [])
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['categorySlug', 'name', 'slug', 'tagline', 'description', 'scentNotes']);
+        ->assertJsonValidationErrors(['categorySlug', 'name', 'slug', 'tagline', 'description'])
+        // Scent notes are optional: combos and accessories have none.
+        ->assertJsonMissingValidationErrors(['scentNotes']);
 });
 
 it('updates a product', function () {
@@ -108,4 +110,22 @@ it('updates variant stock via the dedicated inventory endpoint', function () {
         ->assertJsonPath('data.stock', 42);
 
     expect($variant->fresh()->stock)->toBe(42);
+});
+
+it('saves a product with empty scent notes, addressed by slug as the back office sends it', function () {
+    $admin = User::factory()->create(['supabase_id' => (string) Str::uuid(), 'is_admin' => true]);
+    $token = tokenFor($admin->supabase_id);
+    $product = Product::factory()->create(['scent_notes' => null]);
+
+    $this->withToken($token)->patchJson("/api/v1/bo/products/{$product->slug}", [
+        'name' => 'Birch Trio',
+        'scentNotes' => '',
+        'isActive' => true,
+    ])->assertOk()->assertJsonPath('data.name', 'Birch Trio');
+
+    expect($product->fresh()->scent_notes)->toBeNull();
+
+    // The numeric id is not a product address.
+    $this->withToken($token)->patchJson("/api/v1/bo/products/{$product->id}", ['name' => 'X'])
+        ->assertNotFound();
 });

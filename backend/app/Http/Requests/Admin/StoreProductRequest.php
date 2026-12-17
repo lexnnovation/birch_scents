@@ -20,7 +20,8 @@ class StoreProductRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', 'unique:products,slug', 'alpha_dash'],
             'tagline' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
-            'scentNotes' => ['required', 'string', 'max:255'],
+            // Optional: combos and accessories have no scent notes.
+            'scentNotes' => ['nullable', 'string', 'max:255'],
             'imageUrl' => ['nullable', 'string', 'url'],
             'gallery' => ['sometimes', 'array'],
             'gallery.*' => ['string', 'url'],
@@ -39,7 +40,7 @@ class StoreProductRequest extends FormRequest
             'slug' => $data['slug'],
             'tagline' => $data['tagline'],
             'description' => $data['description'],
-            'scent_notes' => $data['scentNotes'],
+            'scent_notes' => $data['scentNotes'] ?? null,
             'image_url' => $data['imageUrl'] ?? null,
             'gallery' => $data['gallery'] ?? [],
             'is_featured' => $data['isFeatured'] ?? false,

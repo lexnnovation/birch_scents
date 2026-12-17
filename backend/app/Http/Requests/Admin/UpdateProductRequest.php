@@ -22,7 +22,8 @@ class UpdateProductRequest extends FormRequest
             'slug' => ['sometimes', 'string', 'max:255', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product)],
             'tagline' => ['sometimes', 'string', 'max:255'],
             'description' => ['sometimes', 'string'],
-            'scentNotes' => ['sometimes', 'string', 'max:255'],
+            // Optional: combos and accessories have no scent notes.
+            'scentNotes' => ['sometimes', 'nullable', 'string', 'max:255'],
             'imageUrl' => ['nullable', 'string', 'url'],
             'gallery' => ['sometimes', 'array'],
             'gallery.*' => ['string', 'url'],
