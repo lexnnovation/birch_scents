@@ -114,7 +114,12 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
           address, then sign in to continue.
         </p>
         <Button asChild variant="brand" size="pill" className="mt-6 w-full">
-          <Link href={{ pathname: "/login", query: target === "/" ? undefined : { redirectTo: target } }}>
+          <Link
+            href={{
+              pathname: "/login",
+              query: target === "/" ? undefined : { redirectTo: target },
+            }}
+          >
             Go to sign in
           </Link>
         </Button>
@@ -159,12 +164,26 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
           error={errors.password}
           autoComplete={mode === "login" ? "current-password" : "new-password"}
         />
+        {mode === "login" && (
+          <Link
+            href="/forgot-password"
+            className="text-muted-foreground hover:text-foreground -mt-2 justify-self-end text-xs underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        )}
         {formError && (
           <p role="alert" className="text-destructive text-sm">
             {formError}
           </p>
         )}
-        <Button type="submit" variant="brand" size="pill" className="mt-2 w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          variant="brand"
+          size="pill"
+          className="mt-2 w-full"
+          disabled={submitting}
+        >
           {submitting ? "Please wait…" : copy.submit}
         </Button>
       </form>
@@ -185,7 +204,7 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
   );
 }
 
-function AuthField({
+export function AuthField({
   id,
   label,
   error,
