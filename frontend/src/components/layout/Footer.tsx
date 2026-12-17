@@ -9,6 +9,7 @@ const shopLinks = [
 
 const helpLinks = [
   { label: "Shop All", href: "/shop" },
+  { label: "Promotions", href: "/promotions" },
   { label: "For Wholesalers", href: "/#for-wholesalers" },
   { label: "My Orders", href: "/orders" },
 ];
@@ -57,6 +58,18 @@ export function Footer() {
       <div className="border-border border-t">
         <div className="text-muted-foreground mx-auto flex max-w-310 flex-col gap-2 px-4 py-6 text-xs md:flex-row md:items-center md:justify-between md:px-8">
           <span>© {new Date().getFullYear()} Birchscents · Accra, Ghana</span>
+          <span>
+            Powered by{" "}
+            <a
+              href="https://x.com/lexnnovation"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground font-semibold underline-offset-4 hover:underline"
+            >
+              Lexnnovation Studios
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </span>
           <span className="eyebrow">FDA Approved · Nationwide Delivery</span>
         </div>
       </div>
