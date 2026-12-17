@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import type { Product, VariantLabel } from "@/types";
-import { formatPesewas } from "@/lib/money";
+import { formatPesewas, discountPercent } from "@/lib/money";
 import { getVariantImage } from "@/lib/placeholder";
 import { useCart } from "@/stores/cart";
 import { cn } from "@/lib/utils";
 import { hoverLift } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "./ProductGrid";
+import { Pagination, STORE_PAGE_SIZE } from "./Pagination";
 
 /** Wraps card content in a real link when available; a plain, non-navigating div otherwise. */
 function CardLink({
@@ -46,51 +48,94 @@ function CardLink({
  * than one size across its products — a single-size category (Humidifiers,
  * Birch Vase, Car Fragrance) just shows the plain grid, exactly as before.
  */
-export function CategorySizeToggle({ products }: { products: Product[] }) {
+export function CategorySizeToggle({
+  products,
+  categorySlug,
+  size,
+  page,
+}: {
+  products: Product[];
+  categorySlug: string;
+  /** `?size=` from the URL; anything that isn't one of this category's sizes means "all". */
+  size: string | undefined;
+  /** `?page=` from the URL, already parsed. */
+  page: number;
+}) {
+  const pathname = `/shop/${categorySlug}`;
   const sizes = Array.from(new Set(products.flatMap((p) => p.variants.map((v) => v.label))));
-  const [selected, setSelected] = useState<VariantLabel | "all">("all");
 
   if (sizes.length < 2) {
-    return <ProductGrid products={products} />;
+    const { items, current, lastPage } = paginate(products, page);
+    return (
+      <>
+        <ProductGrid products={items} />
+        <Pagination page={current} lastPage={lastPage} pathname={pathname} />
+      </>
+    );
   }
+
+  const selected = sizes.find((s) => s === size) ?? "all";
+
+  // "All" lists every product at every size as its own card; a size tab
+  // lists only the scents that actually come in that size.
+  const cards =
+    selected === "all"
+      ? products.flatMap((p) => p.variants.map((v) => ({ product: p, size: v.label })))
+      : products
+          .filter((p) => p.variants.some((v) => v.label === selected))
+          .map((p) => ({ product: p, size: selected }));
+  const { items, current, lastPage } = paginate(cards, page);
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Browse by size">
-        <SizeTab label="All" active={selected === "all"} onClick={() => setSelected("all")} />
-        {sizes.map((size) => (
+        <SizeTab label="All" href={pathname} active={selected === "all"} />
+        {sizes.map((s) => (
           <SizeTab
-            key={size}
-            label={size}
-            active={selected === size}
-            onClick={() => setSelected(size)}
+            key={s}
+            label={s}
+            href={`${pathname}?size=${encodeURIComponent(s)}`}
+            active={selected === s}
           />
         ))}
       </div>
 
-      {selected === "all" ? (
-        <AllSizesProductGrid products={products} />
+      {items.length === 0 ? (
+        <p className="text-muted-foreground py-20 text-center">
+          No products here yet — check back soon.
+        </p>
       ) : (
-        <SizedProductGrid products={products} size={selected} />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+          {items.map(({ product, size: cardSize }) => (
+            <SizedProductCard key={`${product.id}-${cardSize}`} product={product} size={cardSize} />
+          ))}
+        </div>
       )}
+
+      <Pagination
+        page={current}
+        lastPage={lastPage}
+        pathname={pathname}
+        query={{ size: selected === "all" ? undefined : selected }}
+      />
     </div>
   );
 }
 
-function SizeTab({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
+/** One page of `list`, with an out-of-range page clamped to the last real one. */
+function paginate<T>(list: T[], page: number) {
+  const lastPage = Math.max(1, Math.ceil(list.length / STORE_PAGE_SIZE));
+  const current = Math.min(page, lastPage);
+  const start = (current - 1) * STORE_PAGE_SIZE;
+  return { items: list.slice(start, start + STORE_PAGE_SIZE), current, lastPage };
+}
+
+function SizeTab({ label, href, active }: { label: string; href: string; active: boolean }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "true" : undefined}
       className={cn(
         "rounded-full border px-5 py-2.5 text-sm font-medium transition-colors",
         active
@@ -99,46 +144,7 @@ function SizeTab({
       )}
     >
       {label}
-    </button>
-  );
-}
-
-function SizedProductGrid({ products, size }: { products: Product[]; size: VariantLabel }) {
-  // Only scents that actually come in this size — a product with no matching
-  // variant doesn't belong in this view at all, not shown as "out of stock".
-  const inSize = products.filter((p) => p.variants.some((v) => v.label === size));
-  if (inSize.length === 0) {
-    return (
-      <p className="text-muted-foreground py-20 text-center">
-        No products here yet — check back soon.
-      </p>
-    );
-  }
-  return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-      {inSize.map((p) => (
-        <SizedProductCard key={p.id} product={p} size={size} />
-      ))}
-    </div>
-  );
-}
-
-/** Every product at every size it comes in, each its own directly-addable card. */
-function AllSizesProductGrid({ products }: { products: Product[] }) {
-  const pairs = products.flatMap((p) => p.variants.map((v) => ({ product: p, size: v.label })));
-  if (pairs.length === 0) {
-    return (
-      <p className="text-muted-foreground py-20 text-center">
-        No products here yet — check back soon.
-      </p>
-    );
-  }
-  return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-      {pairs.map(({ product, size }) => (
-        <SizedProductCard key={`${product.id}-${size}`} product={product} size={size} />
-      ))}
-    </div>
+    </Link>
   );
 }
 
@@ -156,6 +162,11 @@ function SizedProductCard({ product, size }: { product: Product; size: VariantLa
   const displayPrice =
     variant?.pricePesewas ??
     product.variants.reduce((min, v) => Math.min(min, v.pricePesewas), Infinity);
+
+  // Same sale display as ProductCard: the crossed-out "was" price and a
+  // "% OFF" badge, for the size this card shows.
+  const wasPrice = variant?.compareAtPesewas ?? null;
+  const pct = variant ? discountPercent(variant.pricePesewas, wasPrice) : null;
 
   function add() {
     if (!variant) return;
@@ -215,6 +226,11 @@ function SizedProductCard({ product, size }: { product: Product; size: VariantLa
               Out of stock
             </span>
           )}
+          {available && pct !== null && (
+            <span className="bg-brand text-brand-foreground absolute bottom-2.5 left-2.5 rounded-md px-2 py-1 text-[11px] font-bold">
+              {pct}% OFF
+            </span>
+          )}
         </div>
         <p className="eyebrow">{product.categoryName}</p>
         <h3
@@ -228,24 +244,32 @@ function SizedProductCard({ product, size }: { product: Product; size: VariantLa
         <p className="text-muted-foreground text-xs">{size}</p>
       </CardLink>
 
-      <span
-        className={cn(
-          "mt-1.5 block text-[15px] font-semibold tabular-nums",
-          !available && "text-muted-foreground",
+      <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span
+          className={cn(
+            "text-[15px] font-semibold tabular-nums",
+            !available && "text-muted-foreground",
+          )}
+        >
+          {formatPesewas(displayPrice)}
+        </span>
+        {pct !== null && wasPrice !== null && (
+          <span className="text-muted-foreground ml-1 text-[13px] tabular-nums line-through">
+            {formatPesewas(wasPrice)}
+          </span>
         )}
-      >
-        {formatPesewas(displayPrice)}
       </span>
 
       <div className="mt-1.5 flex flex-col gap-2 md:flex-row">
         <Button
           type="button"
-          variant="brand"
+          variant="cta"
           size="sm"
           disabled={!available}
           onClick={add}
-          className="h-auto flex-1 rounded-full px-4 py-2 tracking-wide uppercase"
+          className="h-auto flex-1 gap-1.5 rounded-full px-4 py-2 tracking-wide uppercase"
         >
+          <ShoppingBag className="size-3.5" aria-hidden="true" />
           Add to cart
         </Button>
         {available ? (

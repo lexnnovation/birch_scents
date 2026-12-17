@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getProducts } from "@/lib/api";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { Pagination, STORE_PAGE_SIZE, parsePage } from "@/components/product/Pagination";
 
 export const metadata: Metadata = {
   title: "Shop all fragrances",
@@ -12,15 +14,26 @@ export const metadata: Metadata = {
 // let Next bake a build-time snapshot into static HTML.
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ q?: string }> };
+type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 
 export default async function ShopPage({ searchParams }: Props) {
-  const { q } = await searchParams;
-  const page = await getProducts({ search: q, perPage: 100 });
+  const { q, page: pageParam } = await searchParams;
+  const page = parsePage(pageParam);
+  const result = await getProducts({ search: q, page, perPage: STORE_PAGE_SIZE });
+
+  // A stale link to a page that no longer exists lands on the last real one.
+  if (page > result.meta.lastPage && result.meta.total > 0) {
+    const params = new URLSearchParams({ ...(q ? { q } : {}), page: String(result.meta.lastPage) });
+    redirect(`/shop?${params}`);
+  }
+
   return (
-    <ProductGrid
-      products={page.data}
-      emptyMessage={q ? `No fragrances match “${q}”.` : undefined}
-    />
+    <>
+      <ProductGrid
+        products={result.data}
+        emptyMessage={q ? `No fragrances match “${q}”.` : undefined}
+      />
+      <Pagination page={page} lastPage={result.meta.lastPage} pathname="/shop" query={{ q }} />
+    </>
   );
 }

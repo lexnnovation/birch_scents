@@ -2,27 +2,41 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug, getProducts } from "@/lib/api";
 import { CategorySizeToggle } from "@/components/product/CategorySizeToggle";
+import { parsePage } from "@/components/product/Pagination";
 
-type Params = { params: Promise<{ category: string }> };
+type Params = {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<{ size?: string; page?: string }>;
+};
 
 // Product/category data changes live (admin edits, stock changes) — never
 // let Next bake a build-time snapshot into static HTML.
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<Params, "params">): Promise<Metadata> {
   const { category } = await params;
   const cat = await getCategoryBySlug(category);
   if (!cat) return { title: "Not found" };
   return { title: cat.name, description: cat.description };
 }
 
-export default async function CategoryPage({ params }: Params) {
+export default async function CategoryPage({ params, searchParams }: Params) {
   const { category } = await params;
-  const [cat, page] = await Promise.all([
+  const { size, page } = await searchParams;
+  const [cat, products] = await Promise.all([
     getCategoryBySlug(category),
     getProducts({ categorySlug: category, perPage: 100 }),
   ]);
   if (!cat) notFound();
 
-  return <CategorySizeToggle products={page.data} />;
+  // A category is small enough to load whole: the size filter and the
+  // paging both work over the full list (see CategorySizeToggle).
+  return (
+    <CategorySizeToggle
+      products={products.data}
+      categorySlug={category}
+      size={size}
+      page={parsePage(page)}
+    />
+  );
 }
