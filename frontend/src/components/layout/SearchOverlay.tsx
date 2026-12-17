@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
 import { getProducts } from "@/lib/api";
 import { getCategoryImage } from "@/lib/placeholder";
-import { formatPesewas } from "@/lib/money";
+import { formatPesewas, discountPercent } from "@/lib/money";
 import type { Product } from "@/types";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -119,8 +119,19 @@ export function SearchOverlay({
                       <p className="truncate text-sm font-medium">{p.name}</p>
                       <p className="text-muted-foreground text-xs">{p.categoryName}</p>
                     </div>
-                    <span className="text-sm font-semibold tabular-nums">
-                      {formatPesewas(p.variants[0]?.pricePesewas ?? 0)}
+                    <span className="flex flex-col items-end">
+                      <span className="text-sm font-semibold tabular-nums">
+                        {formatPesewas(p.variants[0]?.pricePesewas ?? 0)}
+                      </span>
+                      {p.variants[0] &&
+                        discountPercent(
+                          p.variants[0].pricePesewas,
+                          p.variants[0].compareAtPesewas,
+                        ) !== null && (
+                          <span className="text-muted-foreground text-xs tabular-nums line-through">
+                            {formatPesewas(p.variants[0].compareAtPesewas!)}
+                          </span>
+                        )}
                     </span>
                   </Link>
                 ))}

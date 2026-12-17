@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -107,8 +107,21 @@ export function BuyPanel({ product }: { product: Product }) {
             <Plus className="size-4" />
           </button>
         </div>
-        <Button variant="brand" size="pill" className="flex-1" disabled={outOfStock} onClick={add}>
-          {outOfStock ? "Out of stock" : "Add to cart"}
+        <Button
+          variant="cta"
+          size="pill"
+          className="h-12 flex-1 gap-2"
+          disabled={outOfStock}
+          onClick={add}
+        >
+          {outOfStock ? (
+            "Out of stock"
+          ) : (
+            <>
+              <ShoppingBag className="size-4" aria-hidden="true" />
+              Add to cart
+            </>
+          )}
         </Button>
       </div>
     </div>

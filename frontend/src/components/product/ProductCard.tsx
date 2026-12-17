@@ -1,5 +1,7 @@
 "use client";
 
+import { ShoppingBag } from "lucide-react";
+
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -191,11 +193,12 @@ function QuickAdd({ product }: { product: Product }) {
       <div className="flex flex-col gap-2 md:flex-row">
         <Button
           type="button"
-          variant="brand"
+          variant="cta"
           size="sm"
-          className="h-auto flex-1 rounded-full px-4 py-2 tracking-wide uppercase"
+          className="h-auto flex-1 gap-1.5 rounded-full px-4 py-2 tracking-wide uppercase"
           onClick={() => add(product.variants[0])}
         >
+          <ShoppingBag className="size-3.5" aria-hidden="true" />
           Add to cart
         </Button>
         {detailButton}
@@ -209,10 +212,11 @@ function QuickAdd({ product }: { product: Product }) {
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant="brand"
+            variant="cta"
             size="sm"
-            className="h-auto flex-1 rounded-full px-4 py-2 tracking-wide uppercase"
+            className="h-auto flex-1 gap-1.5 rounded-full px-4 py-2 tracking-wide uppercase"
           >
+            <ShoppingBag className="size-3.5" aria-hidden="true" />
             Add to cart
           </Button>
         </PopoverTrigger>
@@ -242,7 +246,13 @@ function QuickAdd({ product }: { product: Product }) {
               );
             })}
           </div>
-          <Button variant="brand" size="pill" className="mt-3 w-full" onClick={() => add(variant)}>
+          <Button
+            variant="cta"
+            size="pill"
+            className="mt-3 h-12 w-full gap-2"
+            onClick={() => add(variant)}
+          >
+            <ShoppingBag className="size-4" aria-hidden="true" />
             Add to cart
           </Button>
         </PopoverContent>

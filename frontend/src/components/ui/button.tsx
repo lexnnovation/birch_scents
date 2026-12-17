@@ -20,6 +20,9 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         brand: "bg-brand text-brand-foreground hover:bg-primary hover:text-primary-foreground",
+        // Add to cart everywhere: brand gold with a soft glow, a small lift on
+        // hover and a press on click. Motion is dropped for reduced-motion users.
+        cta: "bg-brand text-brand-foreground shadow-[0_8px_20px_-10px_var(--brand)] duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.45)] active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
       },
       size: {
         default:
