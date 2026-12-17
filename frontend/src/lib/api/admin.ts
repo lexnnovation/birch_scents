@@ -8,11 +8,19 @@ import { apiFetch } from "./client";
  * CLAUDE.md §6). A non-admin caller gets a 403 `ApiError`.
  */
 
-/** Admin manages the whole catalog (including inactive items), so this reads more than one page's worth. */
-export function getAdminProducts(): Promise<Product[]> {
-  return apiFetch<Paginated<Product>>("/bo/products", { params: { perPage: 100 } }).then(
-    (res) => res.data,
-  );
+/**
+ * The whole catalog, inactive items included, fetched 100 at a time until the
+ * last page. The back office searches, filters and pages it in the browser.
+ */
+export async function getAdminProducts(): Promise<Product[]> {
+  const products: Product[] = [];
+  for (let page = 1; ; page++) {
+    const res = await apiFetch<Paginated<Product>>("/bo/products", {
+      params: { page, perPage: 100 },
+    });
+    products.push(...res.data);
+    if (page >= res.meta.lastPage) return products;
+  }
 }
 
 export interface ProductInput {
@@ -34,15 +42,16 @@ export function createProduct(input: ProductInput): Promise<Product> {
   );
 }
 
-export function updateProduct(productId: string, input: Partial<ProductInput>): Promise<Product> {
-  return apiFetch<{ data: Product }>(`/bo/products/${productId}`, {
+/** Admin product routes are keyed by slug (`Product::getRouteKeyName`), never by id. */
+export function updateProduct(productSlug: string, input: Partial<ProductInput>): Promise<Product> {
+  return apiFetch<{ data: Product }>(`/bo/products/${productSlug}`, {
     method: "PATCH",
     body: input,
   }).then((res) => res.data);
 }
 
-export function deleteProduct(productId: string): Promise<void> {
-  return apiFetch<void>(`/bo/products/${productId}`, { method: "DELETE" });
+export function deleteProduct(productSlug: string): Promise<void> {
+  return apiFetch<void>(`/bo/products/${productSlug}`, { method: "DELETE" });
 }
 
 export interface VariantInput {
@@ -50,12 +59,13 @@ export interface VariantInput {
   sku: string;
   pricePesewas: number;
   compareAtPesewas?: number | null;
+  minOfferPesewas?: number | null;
   stock: number;
   isActive?: boolean;
 }
 
-export function createVariant(productId: string, input: VariantInput): Promise<ProductVariant> {
-  return apiFetch<{ data: ProductVariant }>(`/bo/products/${productId}/variants`, {
+export function createVariant(productSlug: string, input: VariantInput): Promise<ProductVariant> {
+  return apiFetch<{ data: ProductVariant }>(`/bo/products/${productSlug}/variants`, {
     method: "POST",
     body: input,
   }).then((res) => res.data);

@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { ApiError, Product } from "@/types";
+import type { ApiError, Category, Product } from "@/types";
 import { getAdminProducts, updateVariantStock } from "@/lib/api/admin";
+import { getCategories } from "@/lib/api/categories";
+import { AdminListFilters, AdminPager, useAdminList } from "./AdminListControls";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +17,7 @@ import { cn } from "@/lib/utils";
 interface Row {
   variantId: string;
   productName: string;
+  categorySlug: string;
   label: string;
   sku: string;
   stock: number;
@@ -25,6 +28,7 @@ function toRows(products: Product[]): Row[] {
     p.variants.map((v) => ({
       variantId: v.id,
       productName: p.name,
+      categorySlug: p.categorySlug,
       label: v.label,
       sku: v.sku,
       stock: v.stock,
@@ -34,9 +38,14 @@ function toRows(products: Product[]): Row[] {
 
 const LOW_STOCK = 10;
 
+const rowSearchText = (r: Row) => `${r.productName} ${r.sku}`;
+const rowCategory = (r: Row) => r.categorySlug;
+
 export function AdminInventory() {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const router = useRouter();
+  const list = useAdminList(rows, rowSearchText, rowCategory);
   /** Last server-confirmed stock per variant — the rollback target, distinct from the (possibly mid-edit) UI value in `rows`. */
   const committedRef = useRef<Record<string, number>>({});
 
@@ -51,6 +60,7 @@ export function AdminInventory() {
         if (error.status === 403) return router.replace("/shop");
         toast.error(error.message ?? "Could not load inventory.");
       });
+    getCategories().then(setCategories);
   }, [router]);
 
   const setStock = useCallback((variantId: string, next: number) => {
@@ -89,11 +99,21 @@ export function AdminInventory() {
         description={`Stock per variant. ${LOW_STOCK} or fewer is flagged low.`}
       />
 
+      <AdminListFilters
+        query={list.query}
+        onQueryChange={list.setQuery}
+        category={list.category}
+        onCategoryChange={list.setCategory}
+        categories={categories}
+        placeholder="Search by product or SKU"
+      />
+
       <div className="border-border overflow-hidden rounded-2xl border">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-secondary/50 text-muted-foreground text-left text-xs tracking-wide uppercase">
               <tr>
+                <th className="w-12 px-4 py-3 font-medium">#</th>
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-4 py-3 font-medium">Variant</th>
                 <th className="px-4 py-3 font-medium">SKU</th>
@@ -101,18 +121,21 @@ export function AdminInventory() {
               </tr>
             </thead>
             <tbody className="divide-border divide-y">
-              {rows === null
+              {list.pageRows === null
                 ? Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i}>
-                      <td className="px-4 py-4" colSpan={4}>
+                      <td className="px-4 py-4" colSpan={5}>
                         <Skeleton className="h-5 w-full" />
                       </td>
                     </tr>
                   ))
-                : rows.map((r) => {
+                : list.pageRows.map((r, i) => {
                     const low = r.stock <= LOW_STOCK;
                     return (
                       <tr key={r.variantId} className="hover:bg-muted/40 transition-colors">
+                        <td className="text-muted-foreground px-4 py-3 tabular-nums">
+                          {list.firstNumber + i}
+                        </td>
                         <td className="px-4 py-3 font-medium">{r.productName}</td>
                         <td className="text-muted-foreground px-4 py-3">{r.label}</td>
                         <td className="text-muted-foreground px-4 py-3 font-mono text-xs">
@@ -173,6 +196,16 @@ export function AdminInventory() {
           </table>
         </div>
       </div>
+
+      {rows !== null && (
+        <AdminPager
+          page={list.page}
+          lastPage={list.lastPage}
+          total={list.total}
+          noun={list.total === 1 ? "variant" : "variants"}
+          onPageChange={list.setPage}
+        />
+      )}
     </>
   );
 }

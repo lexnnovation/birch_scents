@@ -8,6 +8,7 @@ import type { ApiError, Order, OrderStatus } from "@/types";
 import { getAdminOrders, updateOrderStatus } from "@/lib/api/admin";
 import { formatPesewas } from "@/lib/money";
 import { AdminPageHeader } from "./AdminPageHeader";
+import { ADMIN_PAGE_SIZE } from "./AdminListControls";
 import { OrderStatusBadge } from "@/components/order/OrderStatusBadge";
 import {
   Dialog,
@@ -54,7 +55,7 @@ export function AdminOrders() {
 
   const load = useCallback(
     (targetPage: number) => {
-      getAdminOrders({ page: targetPage })
+      getAdminOrders({ page: targetPage, perPage: ADMIN_PAGE_SIZE })
         .then((res) => {
           setOrders(res.data);
           setPage(res.meta.currentPage);
@@ -110,6 +111,7 @@ export function AdminOrders() {
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="bg-secondary/50 text-muted-foreground text-left text-xs tracking-wide uppercase">
                   <tr>
+                    <th className="w-12 px-4 py-3 font-medium">#</th>
                     <th className="px-4 py-3 font-medium">Order</th>
                     <th className="px-4 py-3 font-medium">Date</th>
                     <th className="px-4 py-3 font-medium">Customer</th>
@@ -122,13 +124,16 @@ export function AdminOrders() {
                   {orders === null
                     ? Array.from({ length: 5 }).map((_, i) => (
                         <tr key={i}>
-                          <td className="px-4 py-4" colSpan={6}>
+                          <td className="px-4 py-4" colSpan={7}>
                             <Skeleton className="h-5 w-full" />
                           </td>
                         </tr>
                       ))
-                    : list.map((o) => (
+                    : list.map((o, i) => (
                         <tr key={o.id} className="hover:bg-muted/40 transition-colors">
+                          <td className="text-muted-foreground px-4 py-3 tabular-nums">
+                            {(page - 1) * ADMIN_PAGE_SIZE + i + 1}
+                          </td>
                           <td className="px-4 py-3 font-medium">{o.orderNumber}</td>
                           <td className="text-muted-foreground px-4 py-3">
                             {formatDate(o.createdAt)}
@@ -222,7 +227,10 @@ export function AdminOrders() {
                       <div key={i.id} className="flex justify-between gap-3 text-sm">
                         <span className="text-muted-foreground">
                           {i.quantity} × {i.productName}{" "}
-                          <span className="text-xs">({i.variantLabel})</span>
+                          <span className="text-xs">
+                            ({i.variantLabel}
+                            {i.isNameYourPrice && ", name your price"})
+                          </span>
                         </span>
                         <span className="tabular-nums">{formatPesewas(i.lineTotalPesewas)}</span>
                       </div>
