@@ -152,14 +152,14 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
             ...base,
             eyebrow: `Starts ${formatDayMonth(window.startsAt)}`,
             cta: "Preview offer",
-            announcement: `${promotion.title} starts ${formatDayMonth(window.startsAt)}. Preview now`,
+            announcement: `${promotion.title}: choose your own price on selected scents, from ${formatDayMonth(window.startsAt)}`,
           };
         case "live":
           return {
             ...base,
             eyebrow: `${formatWindowRange(window)} · ${endsInLabel(window)}`,
             cta: "View offer",
-            announcement: `${promotion.title}: choose what you pay, until ${formatDayMonth(window.endsAt)}`,
+            announcement: `${promotion.title}: choose your own price on selected scents, until ${formatDayMonth(window.endsAt)}`,
           };
       }
     }),
