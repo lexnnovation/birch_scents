@@ -58,6 +58,20 @@ it('filters products by category slug', function () {
     expect($names)->not->toContain('Other Category');
 });
 
+it('leaves out products in excluded categories', function () {
+    $shop = Category::factory()->create(['slug' => 'reed-diffusers']);
+    $promo = Category::factory()->create(['slug' => 'birch-combos']);
+    $other = Category::factory()->create(['slug' => 'gift-sets']);
+    Product::factory()->create(['category_id' => $shop->id, 'name' => 'Shop Product']);
+    Product::factory()->create(['category_id' => $promo->id, 'name' => 'Combo Product']);
+    Product::factory()->create(['category_id' => $other->id, 'name' => 'Gift Product']);
+
+    $response = $this->getJson('/api/v1/products?excludeCategories=birch-combos,gift-sets')->assertOk();
+
+    expect(collect($response->json('data'))->pluck('name')->all())->toBe(['Shop Product']);
+    $response->assertJsonPath('meta.total', 1);
+});
+
 it('filters products by featured flag', function () {
     Product::factory()->featured()->create(['name' => 'Featured Product']);
     Product::factory()->create(['name' => 'Regular Product']);

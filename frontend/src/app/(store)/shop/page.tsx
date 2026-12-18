@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getProducts } from "@/lib/api";
+import { PROMOTION_CATEGORY_SLUGS } from "@/lib/promotions";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { Pagination, STORE_PAGE_SIZE, parsePage } from "@/components/product/Pagination";
 
@@ -19,7 +20,14 @@ type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 export default async function ShopPage({ searchParams }: Props) {
   const { q, page: pageParam } = await searchParams;
   const page = parsePage(pageParam);
-  const result = await getProducts({ search: q, page, perPage: STORE_PAGE_SIZE });
+  // Promotion products (Birch Combos) live under /promotions, so the "All
+  // fragrances" grid leaves them out. A search still finds them.
+  const result = await getProducts({
+    search: q,
+    excludeCategorySlugs: q ? undefined : PROMOTION_CATEGORY_SLUGS,
+    page,
+    perPage: STORE_PAGE_SIZE,
+  });
 
   // A stale link to a page that no longer exists lands on the last real one.
   if (page > result.meta.lastPage && result.meta.total > 0) {

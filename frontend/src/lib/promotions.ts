@@ -24,16 +24,25 @@ export interface Promotion {
   getWindow?: () => Promise<PromotionWindow>;
 }
 
+/**
+ * Categories that live under /promotions instead of the shop: they stay out
+ * of the /shop grid, its category chips and the homepage category tiles.
+ */
+export const PROMOTION_CATEGORIES: Record<string, string> = {
+  "birch-combos": "/promotions/birch-combos",
+};
+export const PROMOTION_CATEGORY_SLUGS = Object.keys(PROMOTION_CATEGORIES);
+
 export const PROMOTIONS: Promotion[] = [
   {
-    slug: "festive-combos",
+    slug: "birch-combos",
     eyebrow: "For the season",
-    title: "Festive Combos",
+    title: "Birch Combos",
     description:
       "Our favourite pieces, gathered into thoughtful sets — a warm welcome for every room, kindly priced for the holidays.",
-    href: "/shop/festive-combos",
+    href: "/promotions/birch-combos",
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
-    query: { categorySlug: "festive-combos" },
+    query: { categorySlug: "birch-combos" },
   },
   {
     slug: "name-your-price",

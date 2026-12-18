@@ -1,5 +1,6 @@
 import type { Product } from "@/types";
 import { getCategories, getFeaturedProducts, getProductBySlug, getProducts } from "@/lib/api";
+import { PROMOTION_CATEGORY_SLUGS } from "@/lib/promotions";
 import { Hero } from "@/components/marketing/Hero";
 import { TrustBar } from "@/components/marketing/TrustBar";
 import { CategoryShowcase } from "@/components/marketing/CategoryShowcase";
@@ -34,10 +35,15 @@ export default async function HomePage() {
   // category) since every visitor's SSR request shares the backend's
   // per-IP rate limit — 6 extra calls per home page load was enough to
   // trip it under light traffic.
-  const showcaseItems = categories.map((category) => ({
-    category,
-    product: pickRandomInStockProduct(allProducts.filter((p) => p.categorySlug === category.slug)),
-  }));
+  // Promotion categories (Birch Combos) are shown on /promotions instead.
+  const showcaseItems = categories
+    .filter((category) => !PROMOTION_CATEGORY_SLUGS.includes(category.slug))
+    .map((category) => ({
+      category,
+      product: pickRandomInStockProduct(
+        allProducts.filter((p) => p.categorySlug === category.slug),
+      ),
+    }));
 
   return (
     <>

@@ -5,6 +5,8 @@ import { apiFetch } from "./client";
 
 export interface GetProductsParams {
   categorySlug?: string;
+  /** Category slugs to leave out, e.g. promotion categories on /shop. */
+  excludeCategorySlugs?: string[];
   featured?: boolean;
   /** true = only products with a Name Your Price variant. */
   nameYourPrice?: boolean;
@@ -14,10 +16,26 @@ export interface GetProductsParams {
 }
 
 export function getProducts(params: GetProductsParams = {}): Promise<Paginated<Product>> {
-  const { categorySlug, featured, nameYourPrice, search, page = 1, perPage = 12 } = params;
+  const {
+    categorySlug,
+    excludeCategorySlugs,
+    featured,
+    nameYourPrice,
+    search,
+    page = 1,
+    perPage = 12,
+  } = params;
 
   return apiFetch<Paginated<Product>>("/products", {
-    params: { category: categorySlug, featured, nameYourPrice, search, page, perPage },
+    params: {
+      category: categorySlug,
+      excludeCategories: excludeCategorySlugs?.length ? excludeCategorySlugs.join(",") : undefined,
+      featured,
+      nameYourPrice,
+      search,
+      page,
+      perPage,
+    },
     revalidate: 60,
   });
 }

@@ -73,6 +73,14 @@ class CatalogController extends Controller
             );
         }
 
+        if (! empty($data['excludeCategories'])) {
+            $excluded = explode(',', $data['excludeCategories']);
+            $products = array_filter(
+                $products,
+                fn ($p) => ! in_array($p['categorySlug'], $excluded, true),
+            );
+        }
+
         if (array_key_exists('featured', $data)) {
             $featured = filter_var($data['featured'], FILTER_VALIDATE_BOOLEAN);
             $products = array_filter($products, fn ($p) => $p['isFeatured'] === $featured);

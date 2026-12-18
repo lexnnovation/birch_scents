@@ -15,6 +15,8 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'category' => ['sometimes', 'string'],
+            // Comma-separated category slugs to leave out (promotion categories on /shop).
+            'excludeCategories' => ['sometimes', 'string', 'max:200'],
             'featured' => ['sometimes', 'in:true,false,1,0'],
             'nameYourPrice' => ['sometimes', 'in:true,false,1,0'],
             'search' => ['sometimes', 'string', 'max:100'],
