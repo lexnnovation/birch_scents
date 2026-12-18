@@ -14,6 +14,11 @@ export interface Promotion {
   description: string;
   href: string;
   /**
+   * The announcement bar line. A time-limited promotion builds its own from
+   * its dates (see getActivePromotions), so this is for the others.
+   */
+  announcement?: string;
+  /**
    * Wide banner photos: products on the right, dark space on the left for the
    * copy. Without them the banner falls back to the first product's photo.
    */
@@ -51,6 +56,7 @@ export const PROMOTIONS: Promotion[] = [
     title: "Birch Trio Combos",
     description: "Our best-loved pieces in one set, at a special price for the holidays.",
     href: "/promotions/birch-combos",
+    announcement: "Birch Trio Combos: our best-loved pieces in one set, at a special price",
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { categorySlug: "birch-combos" },
   },
@@ -110,6 +116,8 @@ export interface ActivePromotion {
   /** The banner label: the dates for a time-limited promotion. */
   eyebrow: string;
   cta: string;
+  /** The line for the announcement bar above the header. */
+  announcement: string;
 }
 
 /**
@@ -125,7 +133,14 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
       ]);
       if (page.data.length === 0) return null;
       const base = { promotion, products: page.data };
-      if (!window) return { ...base, eyebrow: promotion.eyebrow, cta: "View offer" };
+      if (!window) {
+        return {
+          ...base,
+          eyebrow: promotion.eyebrow,
+          cta: "View offer",
+          announcement: promotion.announcement ?? promotion.title,
+        };
+      }
 
       switch (windowStatus(window)) {
         case "ended":
@@ -135,12 +150,14 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
             ...base,
             eyebrow: `Starts ${formatDayMonth(window.startsAt)}`,
             cta: "Preview offer",
+            announcement: `${promotion.title} starts ${formatDayMonth(window.startsAt)}. Preview now`,
           };
         case "live":
           return {
             ...base,
             eyebrow: `${formatWindowRange(window)} · ${endsInLabel(window)}`,
             cta: "View offer",
+            announcement: `${promotion.title}: choose what you pay, until ${formatDayMonth(window.endsAt)}`,
           };
       }
     }),
