@@ -35,16 +35,6 @@ export const PROMOTION_CATEGORY_SLUGS = Object.keys(PROMOTION_CATEGORIES);
 
 export const PROMOTIONS: Promotion[] = [
   {
-    slug: "birch-combos",
-    eyebrow: "For the season",
-    title: "Birch Combos",
-    description:
-      "Our favourite pieces, gathered into thoughtful sets — a warm welcome for every room, kindly priced for the holidays.",
-    href: "/promotions/birch-combos",
-    image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
-    query: { categorySlug: "birch-combos" },
-  },
-  {
     slug: "name-your-price",
     eyebrow: "Limited offer",
     title: "Name Your Price Sales Promo",
@@ -54,6 +44,16 @@ export const PROMOTIONS: Promotion[] = [
     image: { desktop: "/hero/1-desktop.webp", mobile: "/hero/1-mobile.webp" },
     query: { nameYourPrice: true },
     getWindow: getNameYourPriceWindow,
+  },
+  {
+    slug: "birch-combos",
+    eyebrow: "Birch Trio Combo",
+    title: "Birch Combos",
+    description:
+      "Our favourite pieces, gathered into thoughtful sets — a warm welcome for every room, kindly priced for the holidays.",
+    href: "/promotions/birch-combos",
+    image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
+    query: { categorySlug: "birch-combos" },
   },
 ];
 
