@@ -55,11 +55,11 @@ export const PROMOTIONS: Promotion[] = [
   {
     slug: "birch-combos",
     eyebrow: "Birch Trio Combo",
-    title: "Birch Trio Combos",
+    title: "Birch Trio Combo",
     description: "Our best-loved pieces in one set, at a special price for the holidays.",
     href: "/promotions/birch-combos",
     announcement: (products) =>
-      `Birch Trio Combos: our best-loved pieces in one set, ${priceLabel(products)}`,
+      `Birch Trio Combo: our best-loved pieces in one set, ${priceLabel(products)}`,
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { categorySlug: "birch-combos" },
   },

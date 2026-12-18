@@ -35,7 +35,7 @@ export default async function HomePage() {
   // category) since every visitor's SSR request shares the backend's
   // per-IP rate limit — 6 extra calls per home page load was enough to
   // trip it under light traffic.
-  // Promotion categories (Birch Trio Combos) are shown on /promotions instead.
+  // Promotion categories (Birch Trio Combo) are shown on /promotions instead.
   const showcaseItems = categories
     .filter((category) => !PROMOTION_CATEGORY_SLUGS.includes(category.slug))
     .map((category) => ({
