@@ -38,7 +38,7 @@ export const PROMOTIONS: Promotion[] = [
   {
     slug: "name-your-price",
     eyebrow: "Limited offer",
-    title: "Name Your Price",
+    title: "Name Your Price Sales Promo",
     description:
       "Choose what you pay for a selection of our scents, from a gentle minimum up to the usual price.",
     href: "/promotions/name-your-price",

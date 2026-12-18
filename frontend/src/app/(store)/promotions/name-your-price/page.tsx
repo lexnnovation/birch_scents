@@ -16,7 +16,7 @@ import {
 } from "@/components/promotions/NameYourPricePicker";
 
 export const metadata: Metadata = {
-  title: "Name Your Price",
+  title: "Name Your Price Sales Promo",
   description: "Choose what you pay for a selection of Birchscents fragrances.",
   alternates: { canonical: "/promotions/name-your-price" },
 };
@@ -82,7 +82,7 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         >
           Promotions
         </Link>{" "}
-        / <span aria-current="page">Name Your Price</span>
+        / <span aria-current="page">Name Your Price Sales Promo</span>
       </nav>
       <div className="mb-10 max-w-2xl">
         <p className="eyebrow">
@@ -90,7 +90,7 @@ export default async function NameYourPricePage({ searchParams }: Props) {
             ? `${formatWindowRange(window)} · ${endsInLabel(window)}`
             : formatWindowRange(window)}
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price</h1>
+        <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price Sales Promo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
           Choose a type, pick your scent, then slide to the price that feels right — anywhere from
           its starting price up to the usual one.
@@ -102,8 +102,8 @@ export default async function NameYourPricePage({ searchParams }: Props) {
           role="status"
           className="border-brand/40 bg-brand/10 mb-10 rounded-2xl border px-5 py-4 text-sm"
         >
-          <strong className="font-semibold">A preview.</strong> Name Your Price opens on{" "}
-          {formatWeekdayDayMonth(window.startsAt)} at midnight and runs until{" "}
+          <strong className="font-semibold">A preview.</strong> The Name Your Price Sales Promo
+          opens on {formatWeekdayDayMonth(window.startsAt)} at midnight and runs until{" "}
           {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your scents now.
         </p>
       )}

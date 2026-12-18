@@ -149,7 +149,7 @@ class CheckoutService
             $from = $this->nameYourPriceWindow->startsAt()->setTimezone('Africa/Accra')->format('j F');
             $to = $this->nameYourPriceWindow->endsAt()->setTimezone('Africa/Accra')->format('j F');
 
-            throw new CheckoutFailedException("Name Your Price runs from {$from} to {$to}, so {$name} can't be bought at a price you choose right now. Please remove it from your cart.");
+            throw new CheckoutFailedException("The Name Your Price Sales Promo runs from {$from} to {$to}, so {$name} can't be bought at a price you choose right now. Please remove it from your cart.");
         }
 
         if (! $variant->isNameYourPrice()) {
