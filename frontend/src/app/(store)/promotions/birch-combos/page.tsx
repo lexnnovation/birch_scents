@@ -27,7 +27,7 @@ export default async function BirchCombosPage() {
         / <span aria-current="page">Birch Trio Combo</span>
       </nav>
       <div className="mb-10 max-w-2xl">
-        <p className="eyebrow">Birch Trio Combo</p>
+        <p className="eyebrow">For the season</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Birch Trio Combo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
           Our best-loved pieces in one set, at a special price for the holidays.

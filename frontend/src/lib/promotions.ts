@@ -54,7 +54,7 @@ export const PROMOTIONS: Promotion[] = [
   },
   {
     slug: "birch-combos",
-    eyebrow: "Birch Trio Combo",
+    eyebrow: "For the season",
     title: "Birch Trio Combo",
     description: "Our best-loved pieces in one set, at a special price for the holidays.",
     href: "/promotions/birch-combos",
