@@ -58,7 +58,7 @@ export function Header() {
           <Link
             key={l.href}
             href={l.href}
-            className="text-foreground/85 hover:text-brand text-xs tracking-[0.13em] uppercase transition-colors"
+            className="text-foreground hover:text-brand text-xs font-medium tracking-[0.13em] uppercase transition-colors"
           >
             {l.label}
           </Link>
