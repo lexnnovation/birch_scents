@@ -20,7 +20,7 @@ type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 export default async function ShopPage({ searchParams }: Props) {
   const { q, page: pageParam } = await searchParams;
   const page = parsePage(pageParam);
-  // Promotion products (Birch Combos) live under /promotions, so the "All
+  // Promotion products (Birch Trio Combos) live under /promotions, so the "All
   // fragrances" grid leaves them out. A search still finds them.
   const result = await getProducts({
     search: q,

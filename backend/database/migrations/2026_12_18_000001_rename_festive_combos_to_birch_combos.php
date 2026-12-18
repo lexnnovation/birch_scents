@@ -5,9 +5,9 @@ use App\Services\CatalogCache;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * The combo category is now "Birch Combos" and lives under /promotions
- * rather than the shop. A rename rather than an edit to the earlier
- * migration, which has already run on the local database.
+ * The combo category is now "Birch Trio Combos" (web address birch-combos)
+ * and lives under /promotions rather than the shop. A rename rather than an
+ * edit to the earlier migration, which has already run on the local database.
  */
 return new class extends Migration
 {
@@ -18,7 +18,7 @@ return new class extends Migration
         }
 
         Category::where('slug', 'festive-combos')->update([
-            'name' => 'Birch Combos',
+            'name' => 'Birch Trio Combos',
             'slug' => 'birch-combos',
             'description' => 'Our favourite pieces, gathered into sets — thoughtful gifts, kindly priced.',
         ]);
