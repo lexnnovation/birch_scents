@@ -222,6 +222,17 @@
   }
 }
 
+/* Announcement bar ticker: the track holds two copies of the lines, so
+   sliding it by half its width loops without a visible jump. */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Every CSS transition/animation in the app (hover-scales, the cart drawer's
    slide-in, etc.) collapses to instant under reduced motion (CLAUDE.md §3) —
    a blanket rule here covers all of them, present and future, in one place.

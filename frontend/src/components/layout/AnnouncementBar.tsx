@@ -1,5 +1,6 @@
 import { getActivePromotions } from "@/lib/promotions";
 import { AnnouncementRotator, type Announcement } from "./AnnouncementRotator";
+import { AnnouncementTicker } from "./AnnouncementTicker";
 
 const FALLBACK: Announcement = {
   text: "Nationwide delivery across Ghana · Free on orders over GH₵ 300",
@@ -17,10 +18,16 @@ export async function AnnouncementBar() {
     href: p.promotion.href,
   }));
 
+  const lines = messages.length > 0 ? messages : [FALLBACK];
+
   return (
     <div className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-310 items-center justify-center px-4 py-2 text-center">
-        <AnnouncementRotator messages={messages.length > 0 ? messages : [FALLBACK]} />
+      {/* Scrolling ticker normally; with reduced motion, one line at a time. */}
+      <div className="py-2 motion-reduce:hidden">
+        <AnnouncementTicker messages={lines} />
+      </div>
+      <div className="mx-auto hidden max-w-310 items-center justify-center px-4 py-2 text-center motion-reduce:flex">
+        <AnnouncementRotator messages={lines} />
       </div>
     </div>
   );
