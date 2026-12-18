@@ -14,10 +14,11 @@ export interface Promotion {
   description: string;
   href: string;
   /**
-   * The announcement bar line. A time-limited promotion builds its own from
-   * its dates (see getActivePromotions), so this is for the others.
+   * The announcement bar line, given the promotion's active products. A
+   * time-limited promotion builds its own from its dates (see
+   * getActivePromotions), so this is for the others.
    */
-  announcement?: string;
+  announcement?: (products: Product[]) => string;
   /**
    * Wide banner photos: products on the right, dark space on the left for the
    * copy. Without them the banner falls back to the first product's photo.
@@ -56,7 +57,8 @@ export const PROMOTIONS: Promotion[] = [
     title: "Birch Trio Combos",
     description: "Our best-loved pieces in one set, at a special price for the holidays.",
     href: "/promotions/birch-combos",
-    announcement: "Birch Trio Combos: our best-loved pieces in one set, at a special price",
+    announcement: (products) =>
+      `Birch Trio Combos: our best-loved pieces in one set, ${priceLabel(products)}`,
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { categorySlug: "birch-combos" },
   },
@@ -138,7 +140,7 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
           ...base,
           eyebrow: promotion.eyebrow,
           cta: "View offer",
-          announcement: promotion.announcement ?? promotion.title,
+          announcement: promotion.announcement?.(page.data) ?? promotion.title,
         };
       }
 
@@ -185,4 +187,18 @@ export function promotionHighlight(products: Product[]): string | null {
   if (discounts.length > 0) return `Up to ${Math.max(...discounts)}% off`;
 
   return null;
+}
+
+/**
+ * "now GH₵ 160.00", or "from GH₵ 160.00" when the products differ in price,
+ * read from the live catalog so a price change in /bo shows up here too.
+ */
+function priceLabel(products: Product[]): string {
+  const prices = products.flatMap((p) =>
+    p.variants.filter((v) => v.isActive).map((v) => v.pricePesewas),
+  );
+  if (prices.length === 0) return "at a special price";
+  const lowest = Math.min(...prices);
+  const word = prices.every((price) => price === lowest) ? "now" : "from";
+  return `${word} ${formatPesewas(lowest)}`;
 }
