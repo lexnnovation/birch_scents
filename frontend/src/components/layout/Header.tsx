@@ -55,10 +55,13 @@ export function Header() {
       {/* desktop category nav */}
       <nav className="border-border hidden justify-center gap-6 border-t py-3 md:flex">
         {primaryNav.map((l) => (
+          // The hidden bold copy (::after) reserves the bold width, so the
+          // row doesn't shift when a link turns bold on hover.
           <Link
             key={l.href}
             href={l.href}
-            className="text-foreground hover:text-brand text-xs font-medium tracking-[0.13em] uppercase transition-colors"
+            data-label={l.label}
+            className="text-foreground hover:text-brand inline-flex flex-col items-center text-xs font-medium tracking-[0.13em] uppercase transition-colors after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)] hover:font-bold"
           >
             {l.label}
           </Link>
