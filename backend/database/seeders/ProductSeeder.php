@@ -85,7 +85,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Snow Melon',
                 'slug' => 'snow-melon',
                 'tagline' => 'Our signature scent',
-                'description' => 'A crisp, sweet and refreshing fragrance that instantly brightens any room while creating a welcoming luxury atmosphere.',
+                'description' => 'A crisp, sweet and refreshing fragrance that brightens any room the moment you walk in.',
                 'scent_notes' => 'Crisp melon, sweet citrus, clean musk',
                 'image_url' => '/products/snow-melon/1.webp',
                 'gallery' => [
@@ -104,7 +104,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Bubble Gum',
                 'slug' => 'bubble-gum',
                 'tagline' => 'Playful and sweet',
-                'description' => 'A nostalgic, candy-bright bubblegum accord — sweet, fun, and unapologetically joyful.',
+                'description' => 'A sweet, candy-bright bubblegum scent. Fun and nostalgic.',
                 'scent_notes' => 'Bubblegum, sugared fruit, soft musk',
                 'image_url' => '/products/bubble-gum/1.webp',
                 'gallery' => [
@@ -123,7 +123,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Citrus Noir',
                 'slug' => 'citrus-noir',
                 'tagline' => 'Dark and citrus-forward',
-                'description' => 'Bright citrus grounded in dark woods and amber — bold enough for a statement room.',
+                'description' => 'Bright citrus grounded in dark woods and amber. Bold enough for a statement room.',
                 'scent_notes' => 'Bergamot, dark woods, amber',
                 'image_url' => '/products/citrus-noir/1.webp',
                 'gallery' => [
@@ -142,7 +142,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Bloom Strawberry',
                 'slug' => 'bloom-strawberry',
                 'tagline' => 'Fresh and floral',
-                'description' => 'Ripe strawberry woven through soft florals — bright, feminine, and full of bloom.',
+                'description' => 'Ripe strawberry woven through soft florals. Bright and feminine.',
                 'scent_notes' => 'Strawberry, white florals, soft musk',
                 'image_url' => '/products/bloom-strawberry/1.webp',
                 'gallery' => [
@@ -161,7 +161,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Cloud 9',
                 'slug' => 'cloud-9',
                 'tagline' => 'Airy and weightless',
-                'description' => 'A soft, powdery musk with a barely-there sweetness — calm, clean, and effortless.',
+                'description' => 'A soft, powdery musk with a light sweetness. Calm and clean.',
                 'scent_notes' => 'Soft musk, powder, white florals',
                 'image_url' => '/products/cloud-9/1.webp',
                 'gallery' => [
@@ -180,7 +180,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Cherry Blossom',
                 'slug' => 'cherry-blossom',
                 'tagline' => 'Delicate and floral',
-                'description' => 'Pale cherry blossom in full, fleeting bloom — light, romantic, and quietly elegant.',
+                'description' => 'Pale cherry blossom in full bloom. Light and romantic.',
                 'scent_notes' => 'Cherry blossom, soft petals, light musk',
                 'image_url' => '/products/cherry-blossom/1.webp',
                 'gallery' => [
@@ -199,7 +199,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Lavender & Citrus',
                 'slug' => 'lavender-and-citrus',
                 'tagline' => 'Calm meets bright',
-                'description' => 'Soothing lavender lifted by fresh citrus — grounding and energizing in equal measure.',
+                'description' => 'Soothing lavender lifted by fresh citrus. Calming and energizing at once.',
                 'scent_notes' => 'Lavender, bergamot, citrus zest',
                 'image_url' => '/products/lavender-and-citrus/1.webp',
                 'gallery' => [
@@ -218,7 +218,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Tarim Peach',
                 'slug' => 'tarim-peach',
                 'tagline' => 'Juicy and warm',
-                'description' => 'A fuller, warmer peach than the everyday kind — sun-ripened and generously sweet.',
+                'description' => 'A fuller, warmer peach than the everyday kind. Sun-ripened and sweet.',
                 'scent_notes' => 'Peach, apricot, warm florals',
                 'image_url' => '/products/tarim-peach/1.webp',
                 'gallery' => [
@@ -237,7 +237,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Garden Mango',
                 'slug' => 'garden-mango',
                 'tagline' => 'Ripe and sunlit',
-                'description' => 'Garden-ripe mango with a green, leafy edge — tropical without tipping into candy-sweet.',
+                'description' => 'Garden-ripe mango with a green, leafy edge. Tropical without being candy-sweet.',
                 'scent_notes' => 'Mango, green leaves, soft citrus',
                 'image_url' => '/products/garden-mango/1.webp',
                 'gallery' => [
@@ -256,7 +256,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Tropical Nectar',
                 'slug' => 'tropical-nectar',
                 'tagline' => 'Bright and juicy',
-                'description' => 'A layered tropical fruit accord — nectar-sweet, sun-warmed, and instantly transporting.',
+                'description' => 'A blend of tropical fruits, sweet and sun-warmed.',
                 'scent_notes' => 'Tropical fruit, nectar, light citrus',
                 'image_url' => '/products/tropical-nectar/1.webp',
                 'gallery' => [
@@ -275,7 +275,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Caramel Muse',
                 'slug' => 'caramel-muse',
                 'tagline' => 'Rich and inviting',
-                'description' => 'Deep caramel softened with vanilla and a touch of warm spice — indulgent without heaviness.',
+                'description' => 'Deep caramel softened with vanilla and a touch of warm spice. Rich but never heavy.',
                 'scent_notes' => 'Caramel, vanilla, warm spice',
                 'image_url' => '/products/caramel-muse/1.webp',
                 'gallery' => [
@@ -294,7 +294,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Fruity Cherry',
                 'slug' => 'fruity-cherry',
                 'tagline' => 'Bold and juicy',
-                'description' => 'True, dark cherry at full ripeness — bold, juicy, and a little daring.',
+                'description' => 'Dark cherry at full ripeness. Bold and juicy.',
                 'scent_notes' => 'Cherry, dark berries, light musk',
                 'image_url' => '/products/fruity-cherry/1.webp',
                 'gallery' => [
@@ -313,7 +313,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Mixed Berries',
                 'slug' => 'mixed-berries',
                 'tagline' => 'Rich and layered',
-                'description' => 'A jammy blend of dark berries — layered, rich, and generously fruity.',
+                'description' => 'A jammy blend of dark berries. Rich and fruity.',
                 'scent_notes' => 'Blackberry, blueberry, red currant',
                 'image_url' => '/products/mixed-berries/1.webp',
                 'gallery' => [
@@ -332,7 +332,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Coffee Latte',
                 'slug' => 'coffee-latte',
                 'tagline' => 'Warm and roasted',
-                'description' => 'Freshly steamed coffee softened with warm milk — the scent of a slow morning ritual.',
+                'description' => 'Freshly brewed coffee softened with warm milk. The smell of a slow morning.',
                 'scent_notes' => 'Coffee, steamed milk, vanilla',
                 'image_url' => '/products/coffee-latte/1.webp',
                 'gallery' => [
@@ -353,7 +353,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Ambusk',
                 'slug' => 'ambusk',
                 'tagline' => 'Warm and musky',
-                'description' => 'A warm amber softened with musk — quiet, grounded, and long-lasting.',
+                'description' => 'A warm amber softened with musk. Calm, grounded and long-lasting.',
                 'scent_notes' => 'Amber, musk, warm woods',
                 'image_url' => '/products/ambusk/1.webp',
                 'gallery' => [
@@ -372,7 +372,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Cingamot',
                 'slug' => 'cingamot',
                 'tagline' => 'Spiced and citrus-bright',
-                'description' => 'Warm cinnamon meets fresh bergamot — a spiced citrus accord with real depth.',
+                'description' => 'Warm cinnamon meets fresh bergamot in a spiced citrus scent with real depth.',
                 'scent_notes' => 'Cinnamon, bergamot, warm spice',
                 'image_url' => '/products/cingamot/1.webp',
                 'gallery' => [
@@ -391,7 +391,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Sweet Caramel',
                 'slug' => 'sweet-caramel',
                 'tagline' => 'Buttery and warm',
-                'description' => 'Slow-cooked caramel, buttery and warm — an indulgent scent for cooler evenings.',
+                'description' => 'Slow-cooked caramel, buttery and warm. Made for cooler evenings.',
                 'scent_notes' => 'Caramel, brown butter, vanilla',
                 'image_url' => '/products/sweet-caramel/1.webp',
                 'gallery' => [
@@ -410,7 +410,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Mango Delight',
                 'slug' => 'mango-delight',
                 'tagline' => 'Sweet and tropical',
-                'description' => 'Full, ripe mango rendered generously sweet — a bright, tropical centerpiece for any room.',
+                'description' => 'Full, ripe mango, generously sweet. A bright, tropical scent for any room.',
                 'scent_notes' => 'Mango, tropical fruit, light florals',
                 'image_url' => '/products/mango-delight/1.webp',
                 'gallery' => [
@@ -429,7 +429,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Hami Melon',
                 'slug' => 'hami-melon',
                 'tagline' => 'Crisp and sweet',
-                'description' => 'A pale, honeyed melon with a crisp, watery freshness — light and refreshing.',
+                'description' => 'A pale, honeyed melon with a crisp, watery freshness. Light and refreshing.',
                 'scent_notes' => 'Hami melon, light citrus, clean musk',
                 'image_url' => '/products/hami-melon/1.webp',
                 'gallery' => [
@@ -448,7 +448,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Oud Blanc',
                 'slug' => 'oud-blanc',
                 'tagline' => 'Refined and pale',
-                'description' => 'A lighter, whiter take on oud — smooth, refined, and far softer than traditional oud.',
+                'description' => 'A lighter take on oud. Smooth, refined and far softer than traditional oud.',
                 'scent_notes' => 'White oud, soft musk, light amber',
                 'image_url' => '/products/oud-blanc/1.webp',
                 'gallery' => [
@@ -467,7 +467,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Velvet',
                 'slug' => 'velvet',
                 'tagline' => 'Deep and plush',
-                'description' => 'A rich, layered accord of dark fruit and soft musk — plush, deep, and enveloping.',
+                'description' => 'Dark fruit and soft musk. Plush and deep.',
                 'scent_notes' => 'Dark fruit, soft musk, warm amber',
                 'image_url' => '/products/velvet/1.webp',
                 'gallery' => [
@@ -486,7 +486,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Zest',
                 'slug' => 'zest',
                 'tagline' => 'Bright and energizing',
-                'description' => 'A vivid citrus burst with a green herbal edge — sharp, clean, and instantly uplifting.',
+                'description' => 'A bright citrus burst with a green herbal edge. Sharp, clean and uplifting.',
                 'scent_notes' => 'Citrus zest, green herbs, light musk',
                 'image_url' => '/products/zest/1.webp',
                 'gallery' => [
@@ -505,7 +505,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Fresh Linen',
                 'slug' => 'fresh-linen',
                 'tagline' => 'Clean and crisp',
-                'description' => 'The scent of line-dried linen on a clear day — clean, soft, and quietly comforting.',
+                'description' => 'Linen dried outdoors on a clear day. Clean, soft and comforting.',
                 'scent_notes' => 'Clean linen, white musk, soft powder',
                 'image_url' => '/products/fresh-linen/1.webp',
                 'gallery' => [
@@ -524,7 +524,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Oasis',
                 'slug' => 'oasis',
                 'tagline' => 'Cool and green',
-                'description' => 'A cool, watery green accord with a soft floral heart — the scent of shade on a warm day.',
+                'description' => 'A cool, watery green scent with a soft floral heart. Like shade on a warm day.',
                 'scent_notes' => 'Green leaves, water lily, soft musk',
                 'image_url' => '/products/oasis/1.webp',
                 'gallery' => [
@@ -545,7 +545,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Juve',
                 'slug' => 'juve',
                 'tagline' => 'Fresh and youthful',
-                'description' => 'A crisp, clean fragrance with a soft aquatic edge — bright and effortlessly fresh.',
+                'description' => 'A crisp, clean fragrance with a soft aquatic edge. Bright and fresh.',
                 'scent_notes' => 'Aquatic notes, light citrus, clean musk',
                 'image_url' => '/products/juve/1.webp',
                 'gallery' => [
@@ -564,7 +564,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Colate',
                 'slug' => 'colate',
                 'tagline' => 'Rich and warm',
-                'description' => 'Deep, warm cocoa softened with vanilla — a comforting fragrance for cooler rooms and evenings.',
+                'description' => 'Deep, warm cocoa softened with vanilla. Comforting for cooler rooms and evenings.',
                 'scent_notes' => 'Cocoa, vanilla, warm sugar',
                 'image_url' => '/products/colate/1.webp',
                 'gallery' => [
@@ -583,7 +583,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Orchid',
                 'slug' => 'orchid',
                 'tagline' => 'Soft and exotic',
-                'description' => 'Delicate orchid with a soft, powdery finish — elegant, floral, and quietly luxurious.',
+                'description' => 'Delicate orchid with a soft, powdery finish. Elegant and floral.',
                 'scent_notes' => 'Orchid, soft powder, white musk',
                 'image_url' => '/products/orchid/1.webp',
                 'gallery' => [
@@ -602,7 +602,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Spring',
                 'slug' => 'spring',
                 'tagline' => 'Fresh and blooming',
-                'description' => 'New grass and blooming petals — the scent of the first warm day of the season.',
+                'description' => 'New grass and blooming petals. The first warm day of the season.',
                 'scent_notes' => 'Green florals, fresh grass, light citrus',
                 'image_url' => '/products/spring/1.webp',
                 'gallery' => [
@@ -621,7 +621,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Lumineer',
                 'slug' => 'lumineer',
                 'tagline' => 'Bright and radiant',
-                'description' => 'A luminous, sparkling fragrance with a soft musk base — polished and quietly radiant.',
+                'description' => 'A bright, sparkling fragrance on a soft musk base. Polished and radiant.',
                 'scent_notes' => 'Sparkling citrus, white florals, soft musk',
                 'image_url' => '/products/lumineer/1.webp',
                 'gallery' => [
@@ -642,7 +642,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Peppermint',
                 'slug' => 'peppermint',
                 'tagline' => 'Crisp and invigorating',
-                'description' => 'A sharp, cooling peppermint that clears the air and sharpens focus — ideal for study spaces and morning routines.',
+                'description' => 'A sharp, cooling peppermint that clears the air. Good for study spaces and mornings.',
                 'scent_notes' => 'Peppermint, cool menthol, green herbs',
                 'image_url' => '/products/peppermint/1.webp',
                 'gallery' => [
@@ -661,7 +661,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Eucalyptus',
                 'slug' => 'eucalyptus',
                 'tagline' => 'Clear and grounding',
-                'description' => 'A steam-room hush of eucalyptus leaf, calming and restorative — the scent of a slow exhale.',
+                'description' => 'Fresh eucalyptus leaf, calming and restorative, like a steam room.',
                 'scent_notes' => 'Eucalyptus leaf, camphor, green herbs',
                 'image_url' => '/products/eucalyptus/1.webp',
                 'gallery' => [
@@ -680,7 +680,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Sweet Orange',
                 'slug' => 'sweet-orange',
                 'tagline' => 'Bright and juicy',
-                'description' => 'Sun-warmed orange peel, effortlessly cheerful — a lift for kitchens and mornings.',
+                'description' => 'Sun-warmed orange peel, bright and cheerful. A lift for kitchens and mornings.',
                 'scent_notes' => 'Orange peel, citrus zest, light sugar',
                 'image_url' => '/products/sweet-orange/1.webp',
                 'gallery' => [
@@ -699,7 +699,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Sandalwood',
                 'slug' => 'sandalwood',
                 'tagline' => 'Warm and grounded',
-                'description' => 'Creamy sandalwood with a soft, milky warmth — a quiet, meditative base note worn alone.',
+                'description' => 'Creamy sandalwood with a soft, milky warmth. Calm and grounding on its own.',
                 'scent_notes' => 'Sandalwood, cream, soft musk',
                 'image_url' => '/products/sandalwood/1.webp',
                 'gallery' => [
@@ -718,7 +718,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Caramel',
                 'slug' => 'caramel',
                 'tagline' => 'Rich and comforting',
-                'description' => 'Deep, buttery caramel without the sweetness turning cloying — the scent of a slow afternoon indoors.',
+                'description' => 'Deep, buttery caramel that never gets too sweet. Like a slow afternoon indoors.',
                 'scent_notes' => 'Caramel, brown sugar, warm vanilla',
                 'image_url' => '/products/caramel/1.webp',
                 'gallery' => [
@@ -737,7 +737,7 @@ class ProductSeeder extends Seeder
                 'name' => "Fleur De L'homme",
                 'slug' => 'fleur-de-lhomme',
                 'tagline' => 'Refined and woody',
-                'description' => 'A composed, masculine floral built on soft woods and a whisper of spice — understated and self-assured.',
+                'description' => 'A masculine floral on soft woods with a hint of spice. Understated and confident.',
                 'scent_notes' => 'White florals, cedar, black pepper',
                 'image_url' => '/products/fleur-de-lhomme/1.webp',
                 'gallery' => [
@@ -756,7 +756,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Rosa Bianca',
                 'slug' => 'rosa-bianca',
                 'tagline' => 'Soft and luminous',
-                'description' => 'White rose at its most delicate — powdery, pale, and quietly romantic.',
+                'description' => 'Delicate white rose. Powdery, pale and romantic.',
                 'scent_notes' => 'White rose, powder, soft musk',
                 'image_url' => '/products/rosa-bianca/1.webp',
                 'gallery' => [
@@ -775,7 +775,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Lavender',
                 'slug' => 'lavender',
                 'tagline' => 'Calm and grounding',
-                'description' => "Classic lavender fields rendered soft and true — the scent of a settled mind at day's end.",
+                'description' => 'Classic lavender, soft and true. Made for winding down at the end of the day.',
                 'scent_notes' => 'Lavender, herbal green, soft powder',
                 'image_url' => '/products/lavender/1.webp',
                 'gallery' => [
@@ -794,7 +794,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Orange Mint',
                 'slug' => 'orange-mint',
                 'tagline' => 'Zesty and cool',
-                'description' => 'Sweet orange brightened with fresh mint — an energizing pairing for kitchens and bathrooms alike.',
+                'description' => 'Sweet orange brightened with fresh mint. Energizing in kitchens and bathrooms.',
                 'scent_notes' => 'Orange, spearmint, green leaves',
                 'image_url' => '/products/orange-mint/1.webp',
                 'gallery' => [
@@ -813,7 +813,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Passion Fruit',
                 'slug' => 'passion-fruit',
                 'tagline' => 'Tropical and tart',
-                'description' => 'Vivid, tangy passion fruit with a sun-ripe sweetness — an instant transport to warmer places.',
+                'description' => 'Tangy passion fruit with a sun-ripe sweetness. A taste of warmer places.',
                 'scent_notes' => 'Passion fruit, tropical citrus, light florals',
                 'image_url' => '/products/passion-fruit/1.webp',
                 'gallery' => [
@@ -832,7 +832,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Peach',
                 'slug' => 'peach',
                 'tagline' => 'Soft and sun-ripened',
-                'description' => 'A blushing, velvety peach — sweet without excess, gentle on entry and lingering softly.',
+                'description' => 'A soft, velvety peach. Sweet but not too much, and it lingers gently.',
                 'scent_notes' => 'Peach, soft florals, light musk',
                 'image_url' => '/products/peach/1.webp',
                 'gallery' => [
@@ -851,7 +851,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Tahitian Gardenia',
                 'slug' => 'tahitian-gardenia',
                 'tagline' => 'Lush and exotic',
-                'description' => 'Full-bloom gardenia with a creamy, tropical richness — elegant and unmistakably lush.',
+                'description' => 'Full-bloom gardenia with a creamy, tropical richness. Elegant and lush.',
                 'scent_notes' => 'Gardenia, tiare flower, soft cream',
                 'image_url' => '/products/tahitian-gardenia/1.webp',
                 'gallery' => [
@@ -889,7 +889,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Strawberry',
                 'slug' => 'strawberry',
                 'tagline' => 'Sweet and familiar',
-                'description' => 'Ripe strawberry rendered true, not candied — bright, juicy, and quietly nostalgic.',
+                'description' => 'Ripe strawberry that smells real, not candied. Bright, juicy and nostalgic.',
                 'scent_notes' => 'Strawberry, red berries, light musk',
                 'image_url' => '/products/strawberry/1.webp',
                 'gallery' => [
@@ -908,7 +908,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Latte Vanille',
                 'slug' => 'latte-vanille',
                 'tagline' => 'Creamy and warm',
-                'description' => 'Steamed milk and vanilla bean — the scent of a slow morning coffee ritual.',
+                'description' => 'Steamed milk and vanilla bean. The smell of a slow morning coffee.',
                 'scent_notes' => 'Vanilla bean, steamed milk, warm coffee',
                 'image_url' => '/products/latte-vanille/1.webp',
                 'gallery' => [
@@ -948,7 +948,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Birch Humidifier',
                 'slug' => 'birch-humidifier',
                 'tagline' => 'Fragrance as fine mist',
-                'description' => 'A quiet ultrasonic humidifier that carries your favourite oils as a cool, even mist — with a soft ambient glow.',
+                'description' => 'A quiet ultrasonic humidifier that spreads your favourite oils as a cool, even mist, with a soft ambient glow.',
                 'scent_notes' => 'Pairs with any Birchscents oil',
                 'image_url' => '/products/birch-humidifier/1.webp',
                 'gallery' => [
@@ -969,7 +969,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Birch Vase',
                 'slug' => 'birch-vase-standard',
                 'tagline' => 'A vessel worth keeping',
-                'description' => 'Hand-glazed stoneware sized for our 100ml reed diffuser refills — as beautiful empty as it is full.',
+                'description' => 'Hand-glazed stoneware sized for our 100ml reed diffuser refills. Beautiful even when empty.',
                 'scent_notes' => 'Fits all Birchscents 100ml reed diffuser refills',
                 'image_url' => '/products/birch-vase-standard/1.webp',
                 'gallery' => [
@@ -989,8 +989,8 @@ class ProductSeeder extends Seeder
                 'categorySlug' => 'car-diffuser',
                 'name' => 'Ultrasonic Car Diffuser',
                 'slug' => 'ultrasonic-car-diffuser',
-                'tagline' => 'Your commute, elevated',
-                'description' => 'A compact ultrasonic diffuser that clips to your vent and carries a fine, even mist through the car — quiet, cordless, USB-powered.',
+                'tagline' => 'Scent for your commute',
+                'description' => 'A compact ultrasonic diffuser that clips to your air vent and spreads a fine, even mist through the car. Quiet, cordless and USB-powered.',
                 'scent_notes' => 'Pairs with the Car Diffuser Refill',
                 'image_url' => '/products/ultrasonic-car-diffuser/1.webp',
                 'gallery' => [
@@ -1011,7 +1011,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Car Diffuser Refill',
                 'slug' => 'car-diffuser-refill',
                 'tagline' => 'Keep the atmosphere going',
-                'description' => 'A refill box for the Ultrasonic Car Diffuser, stocked with an assortment of Birchscents signature scents — swap in a fresh cartridge as each one runs out.',
+                'description' => 'A refill box for the Ultrasonic Car Diffuser, with a mix of Birchscents signature scents. Swap in a fresh cartridge as each one runs out.',
                 'scent_notes' => 'An assortment of Birchscents signature scents',
                 'image_url' => '/products/car-diffuser-refill/1.webp',
                 'gallery' => [

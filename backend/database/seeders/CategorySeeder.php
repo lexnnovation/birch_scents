@@ -17,19 +17,19 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Reed Diffusers',
                 'slug' => 'reed-diffusers',
-                'description' => 'Slow, steady fragrance that fills a room without a flame — our most-loved way to scent a home.',
+                'description' => 'Slow, steady fragrance that fills a room without a flame. Our most-loved way to scent a home.',
                 'sort_order' => 1,
             ],
             [
                 'name' => 'Room Sprays',
                 'slug' => 'room-sprays',
-                'description' => 'An instant lift for any space — a few mists to refresh, welcome, and set the mood.',
+                'description' => 'An instant lift for any space. A few sprays to refresh a room before guests arrive.',
                 'sort_order' => 2,
             ],
             [
                 'name' => 'Fragrance Oils',
                 'slug' => 'fragrance-oils',
-                'description' => 'Concentrated oils for burners, diffusers, and humidifiers — rich, long-lasting scent throw.',
+                'description' => 'Concentrated oils for burners, diffusers and humidifiers, with a rich, long-lasting scent.',
                 'sort_order' => 3,
             ],
             [
@@ -41,13 +41,13 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Birch Vase',
                 'slug' => 'birch-vase',
-                'description' => 'Hand-finished vessels for our reed diffusers — as considered empty as they are full.',
+                'description' => 'Hand-finished vessels for our reed diffusers, made to keep long after the oil runs out.',
                 'sort_order' => 5,
             ],
             [
                 'name' => 'Car Diffuser',
                 'slug' => 'car-diffuser',
-                'description' => 'A quiet ultrasonic diffuser and refill box built for the commute — the Birchscents atmosphere, on the road.',
+                'description' => 'A quiet ultrasonic diffuser and refill box built for the commute. Birchscents, on the road.',
                 'sort_order' => 6,
             ],
         ];
