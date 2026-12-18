@@ -10,6 +10,7 @@ import type { Order } from "@/types";
 import { OrderStatusBadge } from "@/components/order/OrderStatusBadge";
 import { Button } from "@/components/ui/button";
 import { formatPesewas } from "@/lib/money";
+import { formatOrderDate } from "@/lib/dates";
 
 export default function OrdersPage() {
   const { user, loading: authLoading } = useUser();
@@ -84,12 +85,8 @@ export default function OrdersPage() {
                 <div>
                   <p className="font-semibold">{o.orderNumber}</p>
                   <p className="text-muted-foreground text-xs">
-                    {new Date(o.createdAt).toLocaleDateString("en-GH", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}{" "}
-                    · {o.items.reduce((n, i) => n + i.quantity, 0)} item(s)
+                    {formatOrderDate(o.createdAt)} · {o.items.reduce((n, i) => n + i.quantity, 0)}{" "}
+                    item(s)
                   </p>
                 </div>
                 <div className="flex items-center gap-4">

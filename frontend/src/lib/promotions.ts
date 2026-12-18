@@ -1,4 +1,5 @@
 import { getNameYourPriceWindow, getProducts, type GetProductsParams } from "@/lib/api";
+import { ordinal } from "@/lib/dates";
 import { discountPercent, formatPesewas } from "@/lib/money";
 import type { Product, PromotionWindow } from "@/types";
 
@@ -71,36 +72,45 @@ export type WindowStatus = "upcoming" | "live" | "ended";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Promotions run on Accra time, which is GMT all year: UTC calendar days are
 // Accra calendar days, so plain UTC arithmetic below is correct.
-const DAY_MONTH = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  timeZone: "Africa/Accra",
-});
-const WEEKDAY_DAY_MONTH = new Intl.DateTimeFormat("en-GB", {
+const ACCRA_DATE = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",
   month: "long",
   timeZone: "Africa/Accra",
 });
 
+/** The weekday, ordinal day and month of an instant, on Accra time. */
+function accraParts(iso: string) {
+  const parts = ACCRA_DATE.formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return { weekday: part("weekday"), day: ordinal(Number(part("day"))), month: part("month") };
+}
+
 export function windowStatus(w: PromotionWindow, now = Date.now()): WindowStatus {
   if (now < Date.parse(w.startsAt)) return "upcoming";
   return now <= Date.parse(w.endsAt) ? "live" : "ended";
 }
 
-/** "20 December" */
-export const formatDayMonth = (iso: string) => DAY_MONTH.format(new Date(iso));
+/** "20th December" */
+export function formatDayMonth(iso: string): string {
+  const { day, month } = accraParts(iso);
+  return `${day} ${month}`;
+}
 
-/** "Saturday 20 December" */
-export const formatWeekdayDayMonth = (iso: string) => WEEKDAY_DAY_MONTH.format(new Date(iso));
+/** "Sunday 20th December" */
+export function formatWeekdayDayMonth(iso: string): string {
+  const { weekday, day, month } = accraParts(iso);
+  return `${weekday} ${day} ${month}`;
+}
 
-/** "20–27 December", or "30 December – 2 January" across months. */
+/** "20th–27th December", or "30th December – 2nd January" across months. */
 export function formatWindowRange(w: PromotionWindow): string {
-  const [startDay, startMonth] = formatDayMonth(w.startsAt).split(" ");
-  const [endDay, endMonth] = formatDayMonth(w.endsAt).split(" ");
-  return startMonth === endMonth
-    ? `${startDay}–${endDay} ${endMonth}`
-    : `${startDay} ${startMonth} – ${endDay} ${endMonth}`;
+  const start = accraParts(w.startsAt);
+  const end = accraParts(w.endsAt);
+  return start.month === end.month
+    ? `${start.day}–${end.day} ${end.month}`
+    : `${start.day} ${start.month} – ${end.day} ${end.month}`;
 }
 
 /** "Ends today" / "Ends tomorrow" / "Ends in 3 days", by calendar day. */

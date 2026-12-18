@@ -216,7 +216,7 @@ it('refuses customer-chosen prices before and after the sale window', function (
 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => 18000],
-    ])->assertStatus(409)->assertJsonFragment(['message' => "The Name Your Price Sales Promo runs from 20 December to 27 December, so {$variant->product->name} ({$variant->label}) can't be bought at a price you choose right now. Please remove it from your cart."]);
+    ])->assertStatus(409)->assertJsonFragment(['message' => "The Name Your Price Sales Promo runs from 20th December to 27th December, so {$variant->product->name} ({$variant->label}) can't be bought at a price you choose right now. Please remove it from your cart."]);
 
     $this->assertDatabaseCount('orders', 0);
 })->with([
