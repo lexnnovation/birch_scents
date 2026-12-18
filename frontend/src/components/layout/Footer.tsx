@@ -24,7 +24,7 @@ export function Footer() {
           </p>
           <p className="text-muted-foreground mt-3 max-w-sm text-sm leading-relaxed">
             Ghana&rsquo;s premier luxury home fragrance brand. FDA-approved, long-lasting scents
-            crafted in Accra — inhale and feel the difference.
+            made in Accra. Inhale and feel the difference.
           </p>
         </div>
 

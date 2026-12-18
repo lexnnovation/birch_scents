@@ -5,8 +5,7 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 
 export const metadata: Metadata = {
   title: "Birch Trio Combos",
-  description:
-    "Birchscents favourites gathered into sets: thoughtful gifts for every room, kindly priced.",
+  description: "Birchscents favourites in one set, at a special holiday price.",
   alternates: { canonical: "/promotions/birch-combos" },
 };
 
@@ -31,8 +30,7 @@ export default async function BirchCombosPage() {
         <p className="eyebrow">Birch Trio Combo</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Birch Trio Combos</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Our favourite pieces, gathered into thoughtful sets — a warm welcome for every room,
-          kindly priced for the holidays.
+          Our best-loved pieces in one set, at a special price for the holidays.
         </p>
       </div>
 

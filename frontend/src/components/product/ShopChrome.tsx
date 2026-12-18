@@ -31,7 +31,7 @@ export function ShopChrome({
         <p className="text-muted-foreground mt-3 max-w-[52ch]">
           {active
             ? active.description
-            : "Everything we make, in one place — crafted in Accra, long-lasting, and FDA-approved."}
+            : "Everything we make, in one place. Made in Accra and FDA-approved."}
         </p>
       </header>
       <CategoryFilter categories={categories} active={activeSlug} />

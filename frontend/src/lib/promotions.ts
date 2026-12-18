@@ -39,7 +39,7 @@ export const PROMOTIONS: Promotion[] = [
     eyebrow: "Limited offer",
     title: "Name Your Price Sales Promo",
     description:
-      "Choose what you pay for a selection of our scents, from a gentle minimum up to the usual price.",
+      "Choose what you pay for selected scents, from a set minimum up to the usual price.",
     href: "/promotions/name-your-price",
     image: { desktop: "/hero/1-desktop.webp", mobile: "/hero/1-mobile.webp" },
     query: { nameYourPrice: true },
@@ -49,8 +49,7 @@ export const PROMOTIONS: Promotion[] = [
     slug: "birch-combos",
     eyebrow: "Birch Trio Combo",
     title: "Birch Trio Combos",
-    description:
-      "Our favourite pieces, gathered into thoughtful sets — a warm welcome for every room, kindly priced for the holidays.",
+    description: "Our best-loved pieces in one set, at a special price for the holidays.",
     href: "/promotions/birch-combos",
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { categorySlug: "birch-combos" },

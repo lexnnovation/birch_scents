@@ -52,7 +52,7 @@ export default async function PromotionsPage() {
         <p className="eyebrow">Promotions</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Offers of the season</h1>
         <p className="text-muted-foreground mx-auto mt-3 max-w-xl leading-relaxed">
-          A few gentle ways to bring a little more fragrance home.
+          Our current offers.
         </p>
       </div>
 

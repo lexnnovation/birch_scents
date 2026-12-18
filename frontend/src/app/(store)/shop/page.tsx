@@ -8,7 +8,7 @@ import { Pagination, STORE_PAGE_SIZE, parsePage } from "@/components/product/Pag
 export const metadata: Metadata = {
   title: "Shop all fragrances",
   description:
-    "Browse Birchscents reed diffusers, room sprays, fragrance oils, and humidifiers — long-lasting luxury scent for every space.",
+    "Browse Birchscents reed diffusers, room sprays, fragrance oils and humidifiers. Long-lasting scent for every room.",
 };
 
 // Product/category data changes live (admin edits, stock changes) — never

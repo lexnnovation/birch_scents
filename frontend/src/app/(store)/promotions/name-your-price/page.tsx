@@ -92,8 +92,8 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         </p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price Sales Promo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Choose a type, pick your scent, then slide to the price that feels right — anywhere from
-          its starting price up to the usual one.
+          Choose a type, pick your scent, then slide to the price you want to pay, from its starting
+          price up to the usual one.
         </p>
       </div>
 

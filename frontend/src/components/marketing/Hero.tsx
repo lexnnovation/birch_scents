@@ -29,7 +29,7 @@ const SLIDES: HeroSlide[] = [
   {
     imageDesktop: "/hero/2-desktop.webp",
     imageMobile: "/hero/2-mobile.webp",
-    eyebrow: "Crafted in Accra",
+    eyebrow: "Made in Accra",
     headline: "Find Your Signature Scent",
     ctaLabel: "Shop All Fragrances",
     ctaHref: "/shop",
@@ -38,7 +38,7 @@ const SLIDES: HeroSlide[] = [
     imageDesktop: "/hero/3-desktop.webp",
     imageMobile: "/hero/3-mobile.webp",
     eyebrow: "Reed Diffusers",
-    headline: "Effortless, All-Day Fragrance",
+    headline: "All-Day Fragrance, No Flame Needed",
     ctaLabel: "Shop Reed Diffusers",
     ctaHref: "/shop/reed-diffusers",
   },

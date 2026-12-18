@@ -25,11 +25,11 @@ const inter = Inter({
 });
 
 const title = {
-  default: "Birchscents — Inhale and Feel the Difference",
+  default: "Birchscents · Inhale and Feel the Difference",
   template: "%s · Birchscents",
 };
 const description =
-  "Ghana's premier luxury home fragrance brand. FDA-approved reed diffusers, room sprays, fragrance oils, and humidifiers — long-lasting, crafted in Accra.";
+  "Ghana's premier luxury home fragrance brand. FDA-approved reed diffusers, room sprays, fragrance oils and humidifiers. Long-lasting, and made in Accra.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -103,7 +103,7 @@ function ProfileForm({
       await updateProfile(form);
       toast.success("Personal information saved");
     } catch (err) {
-      toast.error((err as ApiError).message ?? "Couldn't save — please try again.");
+      toast.error((err as ApiError).message ?? "Couldn't save. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -113,7 +113,7 @@ function ProfileForm({
     <form onSubmit={save} className="mx-auto max-w-lg px-4 py-12 md:px-8">
       <h1 className="text-3xl font-extrabold md:text-4xl">Personal information</h1>
       <p className="text-muted-foreground mt-3">
-        This is what checkout pre-fills from every time — edit it here to change your saved default.
+        Checkout fills in these details for you. Change them here to update your saved default.
         Changing an address at checkout itself only affects that one order.
       </p>
 

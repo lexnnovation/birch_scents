@@ -149,7 +149,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
           // The popup itself failed to load (e.g. an ad/tracker blocker) —
           // fall back to Paystack's hosted page rather than leaving the
           // shopper stuck with no way to pay.
-          toast.error("Couldn't open the payment window — redirecting to Paystack.");
+          toast.error("Couldn't open the payment window. Taking you to Paystack instead.");
           window.location.href = result.authorizationUrl;
         },
       });
@@ -160,7 +160,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
       // to sign in and back. The cart is untouched (localStorage), so it's
       // still there once they're back on this page.
       if (apiError.status === 401) {
-        toast.error("Your session expired — please sign in again to finish checking out.");
+        toast.error("Your session has expired. Please sign in again to finish checking out.");
         router.push(`/login?redirectTo=${encodeURIComponent("/checkout")}`);
         return;
       }

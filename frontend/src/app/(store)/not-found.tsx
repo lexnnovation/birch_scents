@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="eyebrow">404</p>
       <h1 className="mt-3 text-3xl font-extrabold">This page drifted away</h1>
       <p className="text-muted-foreground mt-3">
-        We couldn&rsquo;t find what you were looking for — it may have moved or sold out.
+        We couldn&rsquo;t find that page. It may have moved, or the product may have sold out.
       </p>
       <div className="mt-8 flex gap-3">
         <Button asChild variant="brand" size="pill">

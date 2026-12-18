@@ -69,7 +69,7 @@ export function AdminProducts() {
     <>
       <AdminPageHeader
         title="Products"
-        description="Your catalog — names, copy, variants and prices."
+        description="Your catalog: names, copy, variants and prices."
         action={
           <Button variant="brand" onClick={() => setForm({ product: null })}>
             <Plus className="size-4" /> New product

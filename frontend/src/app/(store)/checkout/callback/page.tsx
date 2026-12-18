@@ -99,7 +99,7 @@ function PollingView({ orderNumber }: { orderNumber: string }) {
         <h1 className="text-2xl font-extrabold">Still confirming your payment</h1>
         <p className="text-muted-foreground mt-3">
           This is taking longer than usual. Your order will update automatically once it&rsquo;s
-          confirmed — check My Orders shortly.
+          confirmed. Check My Orders in a few minutes.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Button asChild variant="brand" size="pill">
@@ -127,7 +127,7 @@ function NotFoundView() {
     <div className="mx-auto max-w-lg px-4 py-20 text-center">
       <h1 className="text-2xl font-extrabold">We couldn&rsquo;t find that order</h1>
       <p className="text-muted-foreground mt-3">
-        If you completed payment, check your order history — it may just take a moment to appear.
+        If you completed payment, check your order history. It can take a moment to appear.
       </p>
       <div className="mt-6 flex justify-center gap-3">
         <Button asChild variant="brand" size="pill">

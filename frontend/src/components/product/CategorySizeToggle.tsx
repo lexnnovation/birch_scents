@@ -102,7 +102,7 @@ export function CategorySizeToggle({
 
       {items.length === 0 ? (
         <p className="text-muted-foreground py-20 text-center">
-          No products here yet — check back soon.
+          No products here yet. Check back soon.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">

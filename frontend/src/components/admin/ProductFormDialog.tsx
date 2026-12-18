@@ -380,7 +380,7 @@ export function ProductFormDialog({
                     <div className="col-span-2 grid gap-3 sm:col-span-5 sm:grid-cols-2">
                       <div>
                         <Label htmlFor={`was-${v.id}`} className="text-xs font-normal">
-                          “Was” price (GH₵) — optional, shows crossed out
+                          “Was” price (GH₵), optional, shows crossed out
                         </Label>
                         <Input
                           id={`was-${v.id}`}
@@ -398,7 +398,7 @@ export function ProductFormDialog({
                       </div>
                       <div>
                         <Label htmlFor={`min-offer-${v.id}`} className="text-xs font-normal">
-                          Name Your Price minimum (GH₵) — optional
+                          Name Your Price minimum (GH₵), optional
                         </Label>
                         <Input
                           id={`min-offer-${v.id}`}
