@@ -62,7 +62,10 @@ export default async function ProductPage({ params }: Params) {
 
           <div className="border-border mt-8 border-t pt-6">
             <p className="eyebrow mb-2">Description</p>
-            <p className="text-muted-foreground leading-relaxed">{product.description}</p>
+            {/* pre-line keeps line breaks typed into a description, e.g. a combo's item list. */}
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+              {product.description}
+            </p>
             <p className="eyebrow mt-6 mb-2">Scent notes</p>
             <p className="text-muted-foreground">{product.scentNotes}</p>
           </div>

@@ -29,7 +29,7 @@ return new class extends Migration
             'category_id' => $category->id,
             'name' => 'Birch Trio',
             'tagline' => 'A reed diffuser, a room and fabric spray, and a fragrance oil — the full Birchscents ritual.',
-            'description' => 'Three ways to scent a home, gathered in one festive set: a 100ml reed diffuser for slow, steady fragrance, a 500ml room and fabric spray for an instant lift, and a 30ml fragrance oil for burners and humidifiers.',
+            'description' => "Everything you need to scent your home, in one set:\n100ml Reed Diffuser\n500ml Room and Fabric Spray\n30ml Fragrance Oil",
             'scent_notes' => null,
             'image_url' => '/products/snow-melon/1.webp',
             'gallery' => [],
