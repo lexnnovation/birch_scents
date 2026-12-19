@@ -9,15 +9,11 @@ import {
   windowStatus,
 } from "@/lib/promotions";
 import type { Product } from "@/types";
-import {
-  NameYourPricePicker,
-  type OfferGroup,
-  type OfferableVariant,
-} from "@/components/promotions/NameYourPricePicker";
+import { NameYourPricePicker, type OfferGroup } from "@/components/promotions/NameYourPricePicker";
 
 export const metadata: Metadata = {
   title: "Name Your Price Sales Promo",
-  description: "Choose what you pay for a selection of Birchscents fragrances.",
+  description: "Make an offer on a selection of Birchscents fragrances.",
   alternates: { canonical: "/promotions/name-your-price" },
 };
 
@@ -41,7 +37,7 @@ function groupOffers(products: Product[]): OfferGroup[] {
   const groups = new Map<string, OfferGroup>();
   for (const product of products) {
     for (const variant of product.variants) {
-      if (!variant.isActive || variant.minOfferPesewas === null) continue;
+      if (!variant.isActive || !variant.isNameYourPrice) continue;
       const key = `${product.categorySlug}-${variant.label}`.toLowerCase();
       const group = groups.get(key) ?? {
         key,
@@ -49,7 +45,7 @@ function groupOffers(products: Product[]): OfferGroup[] {
         size: variant.label,
         items: [],
       };
-      group.items.push({ product, variant: variant as OfferableVariant });
+      group.items.push({ product, variant });
       groups.set(key, group);
     }
   }
@@ -92,8 +88,8 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         </p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price Sales Promo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Choose a type, pick your scent, then slide to the price you want to pay, from its starting
-          price up to the usual one.
+          Choose a type, pick your scent, then tell us what you would like to pay. If we accept your
+          offer, it is yours at that price.
         </p>
       </div>
 

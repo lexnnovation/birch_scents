@@ -46,7 +46,7 @@ export const PROMOTIONS: Promotion[] = [
     eyebrow: "Limited offer",
     title: "Name Your Price Sales Promo",
     description:
-      "Choose what you pay for selected scents, from a set minimum up to the usual price.",
+      "Pick a scent and tell us what you would like to pay. If we accept your offer, it is yours at that price.",
     href: "/promotions/name-your-price",
     image: { desktop: "/hero/1-desktop.webp", mobile: "/hero/1-mobile.webp" },
     query: { nameYourPrice: true },
@@ -178,17 +178,14 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
 }
 
 /**
- * The eye-catching figure on a promotion's banner: the lowest Name Your
- * Price minimum, else the deepest "was"-price discount. Null when neither
- * applies, and the banner simply leaves it out.
+ * The eye-catching figure on a promotion's banner: the deepest "was"-price
+ * discount. Null when there is none, and for Name Your Price, whose minimum is
+ * confidential. The banner then simply leaves it out.
  */
 export function promotionHighlight(products: Product[]): string | null {
   const variants = products.flatMap((p) => p.variants.filter((v) => v.isActive));
 
-  const minOffers = variants.flatMap((v) =>
-    v.minOfferPesewas === null ? [] : [v.minOfferPesewas],
-  );
-  if (minOffers.length > 0) return `From ${formatPesewas(Math.min(...minOffers))}`;
+  if (variants.some((v) => v.isNameYourPrice)) return null;
 
   const discounts = variants.flatMap((v) => {
     const pct = discountPercent(v.pricePesewas, v.compareAtPesewas);

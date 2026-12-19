@@ -31,11 +31,15 @@ export interface ProductVariant {
   /** Optional "was" price in pesewas for discount display; null when not on sale. */
   compareAtPesewas: number | null;
   /**
-   * Name Your Price floor in pesewas; null when the variant isn't on that
-   * promo. The normal `pricePesewas` is the ceiling. Offered only on the
-   * promotions page — the shop always sells at `pricePesewas`.
+   * On the Name Your Price promo. Offers are taken only on the promotions
+   * page; the shop always sells at `pricePesewas`.
    */
-  minOfferPesewas: number | null;
+  isNameYourPrice: boolean;
+  /**
+   * The promo's confidential minimum in pesewas, null when not on it. Sent to
+   * the back office only: public responses never include it.
+   */
+  minOfferPesewas?: number | null;
   stock: number;
   isActive: boolean;
 }
@@ -60,6 +64,12 @@ export interface Product {
 export interface PromotionWindow {
   startsAt: string;
   endsAt: string;
+}
+
+/** The server's answer to a Name Your Price offer. */
+export interface OfferAnswer {
+  result: "accepted" | "close" | "low" | "high";
+  message: string;
 }
 
 /* -------------------------------- Cart --------------------------------- */

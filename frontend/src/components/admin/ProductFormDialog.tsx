@@ -85,7 +85,7 @@ function seedVariants(product: Product | null): VariantDraft[] {
       price: pesewasToCedisInput(v.pricePesewas),
       stock: String(v.stock),
       compareAt: v.compareAtPesewas === null ? "" : pesewasToCedisInput(v.compareAtPesewas),
-      minOffer: v.minOfferPesewas === null ? "" : pesewasToCedisInput(v.minOfferPesewas),
+      minOffer: v.minOfferPesewas == null ? "" : pesewasToCedisInput(v.minOfferPesewas),
     }));
   }
   return [
@@ -398,7 +398,7 @@ export function ProductFormDialog({
                       </div>
                       <div>
                         <Label htmlFor={`min-offer-${v.id}`} className="text-xs font-normal">
-                          Name Your Price minimum (GH₵), optional
+                          Name Your Price minimum (GH₵), optional, hidden from customers
                         </Label>
                         <Input
                           id={`min-offer-${v.id}`}
