@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
+import { WHATSAPP_URL } from "@/lib/whatsapp";
 
 const shopLinks = [
   { label: "Reed Diffusers", href: "/shop/reed-diffusers" },
@@ -52,6 +53,18 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            {WHATSAPP_URL && (
+              <li>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  WhatsApp us<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>
