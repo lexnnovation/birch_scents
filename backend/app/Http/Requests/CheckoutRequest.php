@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\OfferResult;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CheckoutRequest extends FormRequest
@@ -22,8 +23,8 @@ class CheckoutRequest extends FormRequest
             'items.*.variantId' => ['required', 'string', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             // Name Your Price lines only: the customer's chosen unit price.
-            // Range-checked against the variant in CheckoutService.
-            'items.*.offerPesewas' => ['nullable', 'integer', 'min:1'],
+            // Checked against the variant's minimum in CheckoutService.
+            'items.*.offerPesewas' => ['nullable', 'integer', 'min:1', 'max:'.OfferResult::MAX_PESEWAS],
             'delivery' => ['required', 'array'],
             'delivery.name' => ['required', 'string', 'max:255'],
             'delivery.phone' => ['required', 'string', 'max:30'],
@@ -31,5 +32,10 @@ class CheckoutRequest extends FormRequest
             'delivery.city' => ['required', 'string', 'max:120'],
             'delivery.note' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['items.*.offerPesewas.max' => OfferResult::MAX_MESSAGE];
     }
 }

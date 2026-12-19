@@ -68,7 +68,7 @@ export interface PromotionWindow {
 
 /** The server's answer to a Name Your Price offer. */
 export interface OfferAnswer {
-  result: "accepted" | "close" | "low" | "high";
+  result: "accepted" | "low";
   message: string;
 }
 

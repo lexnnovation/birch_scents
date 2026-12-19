@@ -60,7 +60,7 @@ it('charges the customer-chosen price for a Name Your Price line', function () {
         && $r['amount'] === $expectedTotal);
 });
 
-it('accepts offers exactly at the minimum and exactly at the normal price', function (int $offer) {
+it('charges offers from the minimum up, including above the regular price', function (int $offer) {
     fakePaystackInitialize();
     $variant = nypVariant();
 
@@ -69,7 +69,7 @@ it('accepts offers exactly at the minimum and exactly at the normal price', func
     ])->assertCreated();
 
     $this->assertDatabaseHas('order_items', ['unit_price_pesewas' => $offer, 'is_name_your_price' => true]);
-})->with([15000, 24500]);
+})->with([15000, 24500, 24501, 60000, 1000000]);
 
 it('rejects an offer below the minimum', function () {
     fakePaystackInitialize();
@@ -81,17 +81,6 @@ it('rejects an offer below the minimum', function () {
 
     $this->assertDatabaseCount('orders', 0);
     Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'transaction/initialize'));
-});
-
-it('rejects an offer above the normal price', function () {
-    fakePaystackInitialize();
-    $variant = nypVariant();
-
-    nypCheckout($this, [
-        ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => 24501],
-    ])->assertStatus(409);
-
-    $this->assertDatabaseCount('orders', 0);
 });
 
 it('rejects a custom price on a variant that is not on Name Your Price', function () {
@@ -111,7 +100,7 @@ it('rejects a zero or non-integer offer as a validation error', function (mixed 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => $offer],
     ])->assertStatus(422)->assertJsonValidationErrors(['items.0.offerPesewas']);
-})->with([0, -100, 150.5, 'cheap']);
+})->with([0, -100, 150.5, 'cheap', 1000001]);
 
 it('still charges the shop price on a Name Your Price variant bought without an offer', function () {
     fakePaystackInitialize();
@@ -272,15 +261,13 @@ it('answers an offer without revealing the minimum', function (int $offer, strin
         ->assertOk()
         ->assertExactJson(['data' => ['result' => $result, 'message' => $message]]);
 })->with([
-    'far too low' => [5000, 'low', 'Offer not accepted. Please name another price.'],
-    'just outside 10%' => [5399, 'low', 'Offer not accepted. Please name another price.'],
-    'exactly 10% under' => [5400, 'close', 'Your offer is a little too low. Please try again.'],
-    'a little too low' => [5500, 'close', 'Your offer is a little too low. Please try again.'],
-    'one pesewa short' => [5999, 'close', 'Your offer is a little too low. Please try again.'],
+    'far too low' => [5000, 'low', 'Your offer is a little too low. Please try again.'],
+    'a little too low' => [5500, 'low', 'Your offer is a little too low. Please try again.'],
+    'one pesewa short' => [5999, 'low', 'Your offer is a little too low. Please try again.'],
     'exactly the minimum' => [6000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
     'above the minimum' => [6200, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
     'the regular price' => [25000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
-    'above the regular price' => [25001, 'high', 'No need to pay more than the regular price.'],
+    'above the regular price' => [60000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
 ]);
 
 it('uses a new minimum as soon as an admin saves it', function () {
@@ -307,6 +294,7 @@ it('rejects malformed offers', function (array $body) {
     'nothing' => [[]],
     'a fraction' => [['variantId' => '1', 'offerPesewas' => 60.5]],
     'zero' => [['variantId' => '1', 'offerPesewas' => 0]],
+    'a slip of the finger' => [['variantId' => '1', 'offerPesewas' => 1000001]],
     'a list of variants' => [['variantId' => ['1'], 'offerPesewas' => 6000]],
 ]);
 

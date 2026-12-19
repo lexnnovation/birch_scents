@@ -32,14 +32,10 @@ class PromotionController extends Controller
     ): JsonResponse {
         abort_unless($window->isOpen(), 409, 'Name Your Price is not open right now.');
 
-        $range = $catalog->offerRange($request->validated('variantId'));
-        abort_if($range === null, 409, 'This one is no longer on Name Your Price. Please choose another scent.');
+        $minimum = $catalog->minimumOffer($request->validated('variantId'));
+        abort_if($minimum === null, 409, 'This one is no longer on Name Your Price. Please choose another scent.');
 
-        $result = OfferResult::for(
-            (int) $request->validated('offerPesewas'),
-            $range['minimum'],
-            $range['price'],
-        );
+        $result = OfferResult::for((int) $request->validated('offerPesewas'), $minimum);
 
         return response()->json(['data' => [
             'result' => $result->value,

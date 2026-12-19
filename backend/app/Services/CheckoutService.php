@@ -147,8 +147,9 @@ class CheckoutService
 
     /**
      * A customer-chosen unit price is only accepted for a variant on the Name
-     * Your Price promo, and only from its minimum up to its normal price. The
-     * range is read from the database here, never from the request.
+     * Your Price promo, and only from its minimum up. Paying more than the
+     * regular price is allowed. The minimum is read from the database here,
+     * never from the request.
      */
     private function checkedOffer(ProductVariant $variant, int $offer): int
     {
@@ -165,8 +166,8 @@ class CheckoutService
             throw new CheckoutFailedException("{$name} is no longer available at a price you choose. Please remove it and add it again.");
         }
 
-        if ($offer < $variant->min_offer_pesewas || $offer > $variant->price_pesewas) {
-            throw new CheckoutFailedException("The price you chose for {$name} is outside the allowed range. Please update it and try again.");
+        if ($offer < $variant->min_offer_pesewas) {
+            throw new CheckoutFailedException("The price you chose for {$name} is too low. Please remove it and make a new offer.");
         }
 
         return $offer;

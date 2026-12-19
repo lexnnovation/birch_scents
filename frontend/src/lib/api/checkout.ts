@@ -22,8 +22,8 @@ export interface CheckoutResult {
  * Submits the cart for server-side re-pricing/validation and Paystack
  * initialization (CLAUDE.md §8, §9). The server recomputes every price and
  * the total. A shop-price line sends only variantId/quantity. A Name Your
- * Price line also sends the customer's offer, which the server range-checks
- * against the variant's minimum and normal price. No account is needed.
+ * Price line also sends the customer's offer, which the server checks
+ * against the variant's minimum. No account is needed.
  */
 export function checkout(
   items: CartItem[],

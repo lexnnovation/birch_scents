@@ -6,28 +6,26 @@ namespace App\Enums;
 enum OfferResult: string
 {
     case Accepted = 'accepted';
-    case Close = 'close';
     case Low = 'low';
-    case High = 'high';
 
-    /** "Close" is within 10% of the minimum. Integer arithmetic only. */
-    public static function for(int $offer, int $minimum, int $regularPrice): self
+    /**
+     * The highest offer taken, GH₵ 10,000 an item. Paying above the regular
+     * price is welcome; this only stops a slip of the finger.
+     */
+    public const MAX_PESEWAS = 1_000_000;
+
+    public const MAX_MESSAGE = 'Please enter an offer of GH₵ 10,000 or less.';
+
+    public static function for(int $offer, int $minimum): self
     {
-        return match (true) {
-            $offer > $regularPrice => self::High,
-            $offer >= $minimum => self::Accepted,
-            $offer * 10 >= $minimum * 9 => self::Close,
-            default => self::Low,
-        };
+        return $offer >= $minimum ? self::Accepted : self::Low;
     }
 
     public function message(): string
     {
         return match ($this) {
             self::Accepted => 'Congratulations! Your offer has been accepted. Proceed to checkout.',
-            self::Close => 'Your offer is a little too low. Please try again.',
-            self::Low => 'Offer not accepted. Please name another price.',
-            self::High => 'No need to pay more than the regular price.',
+            self::Low => 'Your offer is a little too low. Please try again.',
         };
     }
 }

@@ -31,10 +31,10 @@ use Illuminate\Support\Facades\Cache;
  */
 class CatalogCache
 {
-    private const KEY = 'catalog:snapshot:v2';
+    private const KEY = 'catalog:snapshot:v3';
 
     /**
-     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, array{minimum: int, price: int}>}
+     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, int>}
      */
     public function snapshot(): array
     {
@@ -66,12 +66,10 @@ class CatalogCache
     }
 
     /**
-     * The Name Your Price range for an active variant, or null when it isn't on
-     * the promo. The minimum is confidential: never return it from an endpoint.
-     *
-     * @return array{minimum: int, price: int}|null
+     * The lowest Name Your Price offer taken for an active variant, or null when
+     * it isn't on the promo. Confidential: never return it from an endpoint.
      */
-    public function offerRange(string $variantId): ?array
+    public function minimumOffer(string $variantId): ?int
     {
         return $this->snapshot()['offers'][$variantId] ?? null;
     }
@@ -87,7 +85,7 @@ class CatalogCache
      * what the public endpoints are allowed to surface (CLAUDE.md §5): active
      * products, each with only its active variants.
      *
-     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, array{minimum: int, price: int}>}
+     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, int>}
      */
     private function build(): array
     {
@@ -108,10 +106,7 @@ class CatalogCache
             )->toJson(), true),
             'offers' => $products->flatMap->variants
                 ->filter->isNameYourPrice()
-                ->mapWithKeys(fn ($v) => [$v->id => [
-                    'minimum' => $v->min_offer_pesewas,
-                    'price' => $v->price_pesewas,
-                ]])
+                ->mapWithKeys(fn ($v) => [$v->id => $v->min_offer_pesewas])
                 ->all(),
         ];
     }
