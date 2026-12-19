@@ -25,6 +25,10 @@ class CheckoutRequest extends FormRequest
             // Name Your Price lines only: the customer's chosen unit price.
             // Checked against the variant's minimum in CheckoutService.
             'items.*.offerPesewas' => ['nullable', 'integer', 'min:1', 'max:'.OfferResult::MAX_PESEWAS],
+            // A combo's chosen scents: one variant id per piece, in order.
+            // Checked against config/combos.php in CheckoutService.
+            'items.*.choices' => ['nullable', 'array', 'list', 'max:10'],
+            'items.*.choices.*' => ['required', 'integer'],
             'delivery' => ['required', 'array'],
             'delivery.name' => ['required', 'string', 'max:255'],
             'delivery.phone' => ['required', 'string', 'max:30'],

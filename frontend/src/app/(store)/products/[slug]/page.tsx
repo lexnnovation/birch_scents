@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getComboPieces } from "@/lib/combos";
 import { getProductBySlug, getRelatedProducts } from "@/lib/api";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { BuyPanel } from "@/components/product/BuyPanel";
@@ -46,7 +47,10 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.categorySlug, product.slug, 4);
+  const [related, comboPieces] = await Promise.all([
+    getRelatedProducts(product.categorySlug, product.slug, 4),
+    getComboPieces(product.slug),
+  ]);
 
   return (
     <div className="mx-auto max-w-310 px-4 py-10 md:px-8">
@@ -58,7 +62,7 @@ export default async function ProductPage({ params }: Params) {
           <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">{product.name}</h1>
           <p className="text-muted-foreground mt-2">{product.tagline}</p>
 
-          <BuyPanel product={product} />
+          <BuyPanel key={product.slug} product={product} comboPieces={comboPieces} />
 
           <div className="border-border mt-8 border-t pt-6">
             <p className="eyebrow mb-2">Description</p>
@@ -66,8 +70,12 @@ export default async function ProductPage({ params }: Params) {
             <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
-            <p className="eyebrow mt-6 mb-2">Scent notes</p>
-            <p className="text-muted-foreground">{product.scentNotes}</p>
+            {product.scentNotes && (
+              <>
+                <p className="eyebrow mt-6 mb-2">Scent notes</p>
+                <p className="text-muted-foreground">{product.scentNotes}</p>
+              </>
+            )}
           </div>
         </div>
       </div>

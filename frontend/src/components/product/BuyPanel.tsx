@@ -5,26 +5,49 @@ import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types";
 import { Button } from "@/components/ui/button";
+import { ComboPicker } from "@/components/product/ComboPicker";
+import type { ComboPiece } from "@/lib/combos";
 import { formatPesewas, discountPercent } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/stores/cart";
 
 /**
- * Purchase panel — size selector, quantity, price, and add-to-cart. The add
- * handler is a placeholder toast; Phase 5 wires it to the cart store without
- * changing this component's shape.
+ * Purchase panel — size selector, quantity, price, and add-to-cart. A combo
+ * also gets a scent menu per piece, and needs all of them picked.
  */
-export function BuyPanel({ product }: { product: Product }) {
+export function BuyPanel({
+  product,
+  comboPieces,
+}: {
+  product: Product;
+  comboPieces: ComboPiece[] | null;
+}) {
   const firstActive =
     product.variants.find((v) => v.isActive && v.stock > 0) ?? product.variants[0];
   const [variant, setVariant] = useState<ProductVariant>(firstActive);
   const [qty, setQty] = useState(1);
+  const [chosen, setChosen] = useState<string[]>(() => comboPieces?.map(() => "") ?? []);
+  const [showMissing, setShowMissing] = useState(false);
   const addItem = useCart((s) => s.add);
 
   const pct = discountPercent(variant.pricePesewas, variant.compareAtPesewas);
-  const outOfStock = !variant.isActive || variant.stock <= 0;
+  const outOfStock =
+    !variant.isActive ||
+    variant.stock <= 0 ||
+    !!comboPieces?.some((piece) => piece.options.length === 0);
 
   function add() {
+    if (chosen.includes("")) {
+      setShowMissing(true);
+      return;
+    }
+    // e.g. "Cloud 9 Reed Diffuser, Orchid Room & Fabric Spray, ...", as the order will say.
+    const scents = comboPieces
+      ?.map((piece, i) => {
+        const option = piece.options.find((o) => o.variantId === chosen[i]);
+        return `${option?.scent} ${piece.name}`;
+      })
+      .join(", ");
     addItem(
       {
         variantId: variant.id,
@@ -32,13 +55,16 @@ export function BuyPanel({ product }: { product: Product }) {
         productSlug: product.slug,
         productName: product.name,
         categorySlug: product.categorySlug,
-        variantLabel: variant.label,
+        variantLabel: scents ?? variant.label,
         imageUrl: product.imageUrl,
         unitPricePesewas: variant.pricePesewas,
+        ...(comboPieces ? { choices: chosen } : {}),
       },
       qty,
     );
-    toast.success(`Added ${qty} × ${product.name} (${variant.label}) to cart`);
+    toast.success(
+      `Added ${qty} × ${product.name}${comboPieces ? "" : ` (${variant.label})`} to cart`,
+    );
   }
 
   return (
@@ -89,6 +115,17 @@ export function BuyPanel({ product }: { product: Product }) {
         </div>
       )}
 
+      {comboPieces && (
+        <ComboPicker
+          pieces={comboPieces}
+          chosen={chosen}
+          onChoose={(index, variantId) =>
+            setChosen((c) => c.map((id, i) => (i === index ? variantId : id)))
+          }
+          showMissing={showMissing}
+        />
+      )}
+
       <div className="mt-6 flex items-center gap-4">
         <div className="border-border flex items-center rounded-full border">
           <button
@@ -124,6 +161,11 @@ export function BuyPanel({ product }: { product: Product }) {
           )}
         </Button>
       </div>
+      {showMissing && chosen.includes("") && (
+        <p role="alert" className="text-destructive mt-3 text-sm">
+          Choose a scent for each item to add this set to your cart.
+        </p>
+      )}
     </div>
   );
 }

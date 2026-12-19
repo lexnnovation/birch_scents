@@ -23,7 +23,7 @@ export interface CheckoutResult {
  * initialization (CLAUDE.md §8, §9). The server recomputes every price and
  * the total. A shop-price line sends only variantId/quantity. A Name Your
  * Price line also sends the customer's offer, which the server checks
- * against the variant's minimum. No account is needed.
+ * against the variant's minimum. A combo line sends its chosen scents. No account is needed.
  */
 export function checkout(
   items: CartItem[],
@@ -38,6 +38,7 @@ export function checkout(
         variantId: i.variantId,
         quantity: i.quantity,
         ...(i.isNameYourPrice ? { offerPesewas: i.unitPricePesewas } : {}),
+        ...(i.choices ? { choices: i.choices } : {}),
       })),
       delivery,
     },

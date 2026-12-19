@@ -8,6 +8,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types";
+import { isCombo } from "@/lib/combos";
 import { formatPesewas, discountPercent } from "@/lib/money";
 import { getCategoryImage } from "@/lib/placeholder";
 import { useCart } from "@/stores/cart";
@@ -187,6 +188,20 @@ function QuickAdd({ product }: { product: Product }) {
       <Link href={`/products/${product.slug}`}>More detail</Link>
     </Button>
   );
+
+  // A set can't be added from here: its scents are picked on its own page.
+  if (isCombo(product.slug)) {
+    return (
+      <Button
+        asChild
+        variant="cta"
+        size="sm"
+        className="h-auto w-full rounded-full px-4 py-2 tracking-wide whitespace-normal uppercase"
+      >
+        <Link href={`/products/${product.slug}`}>Choose your scents</Link>
+      </Button>
+    );
+  }
 
   if (product.variants.length === 1) {
     return (

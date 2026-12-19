@@ -36,10 +36,13 @@ interface CartState {
 
 /**
  * One cart line per variant at the shop price, plus at most one Name Your
- * Price line for the same variant, so the two prices never merge.
+ * Price line for the same variant, so the two prices never merge. A combo gets
+ * one line per set of chosen scents.
  */
-export const cartLineKey = (item: Pick<CartItem, "variantId" | "isNameYourPrice">) =>
-  item.isNameYourPrice ? `${item.variantId}:nyp` : item.variantId;
+export const cartLineKey = (item: Pick<CartItem, "variantId" | "isNameYourPrice" | "choices">) => {
+  if (item.choices) return `${item.variantId}:${item.choices.join("-")}`;
+  return item.isNameYourPrice ? `${item.variantId}:nyp` : item.variantId;
+};
 
 /**
  * Most of one item per order at a Name Your Price price. Checkout enforces it;

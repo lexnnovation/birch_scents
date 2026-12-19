@@ -96,6 +96,8 @@ export interface CartItem {
    * before this field existed still load.
    */
   isNameYourPrice?: boolean;
+  /** A combo's chosen scents: one variant id per piece (see `lib/combos.ts`). */
+  choices?: string[];
 }
 
 /* -------------------------------- Orders ------------------------------- */

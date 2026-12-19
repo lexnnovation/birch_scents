@@ -83,6 +83,7 @@ class CheckoutService
 
                 $lines[] = [
                     'variant' => $variant,
+                    'label' => $this->comboLabel($variant, $item['choices'] ?? [], $quantity) ?? $variant->label,
                     'quantity' => $quantity,
                     'unitPrice' => $unitPrice,
                     'lineTotal' => $lineTotal,
@@ -116,7 +117,7 @@ class CheckoutService
                 $order->items()->create([
                     'product_variant_id' => $line['variant']->id,
                     'product_name' => $line['variant']->product->name,
-                    'variant_label' => $line['variant']->label,
+                    'variant_label' => $line['label'],
                     'unit_price_pesewas' => $line['unitPrice'],
                     'quantity' => $line['quantity'],
                     'line_total_pesewas' => $line['lineTotal'],
@@ -179,6 +180,41 @@ class CheckoutService
         }
 
         return $offer;
+    }
+
+    /**
+     * For a combo whose scents the customer picks (config/combos.php): checks
+     * there is one scent on sale for every piece, and names them for whoever
+     * packs the order. Null for any other product.
+     *
+     * @param  list<int|string>  $choices  Variant ids, in the combo's order.
+     */
+    private function comboLabel(ProductVariant $combo, array $choices, int $quantity): ?string
+    {
+        $pieces = config('combos')[$combo->product->slug] ?? null;
+
+        if ($pieces === null) {
+            return null;
+        }
+
+        $chosen = ProductVariant::query()->whereIn('id', $choices)->with('product.category')->get()->keyBy('id');
+        $names = [];
+
+        foreach ($pieces as $i => $piece) {
+            $scent = $chosen->get($choices[$i] ?? null);
+
+            if ($scent?->label !== $piece['label'] || $scent->product->category->slug !== $piece['category']) {
+                throw new CheckoutFailedException("Please remove {$combo->product->name} from your cart, then add it again and choose a scent for each item.");
+            }
+
+            if (! $scent->is_active || ! $scent->product->is_active || $scent->stock < $quantity) {
+                throw new CheckoutFailedException("{$scent->product->name} {$piece['name']} is no longer available in {$combo->product->name}. Please remove the set from your cart and choose another scent.");
+            }
+
+            $names[] = "{$scent->product->name} {$piece['name']}";
+        }
+
+        return implode(', ', $names);
     }
 
     private function generateOrderNumber(): string
