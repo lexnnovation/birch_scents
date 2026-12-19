@@ -195,10 +195,8 @@ export function NameYourPricePicker({
     <div className="grid gap-8 pb-52 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:pb-0">
       {/* The stage: the chosen scent, large. Stays in view on desktop. */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <Link
-          href={`/products/${product.slug}`}
-          className="bg-secondary relative block aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-square"
-        >
+        {/* Not a link: the product page sells at the regular price only. */}
+        <div className="bg-secondary relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-square">
           <AnimatePresence initial={false}>
             <motion.div
               key={variant.id}
@@ -226,7 +224,7 @@ export function NameYourPricePicker({
               {savingsPct}% OFF
             </span>
           )}
-        </Link>
+        </div>
         <div className="mt-4 flex items-baseline justify-between gap-4">
           <div className="min-w-0">
             <p className="eyebrow">
