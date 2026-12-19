@@ -125,6 +125,34 @@ it('checks stock across a shop line and a Name Your Price line for the same vari
     $this->assertDatabaseCount('orders', 0);
 });
 
+it('limits how many of one item can be bought at a chosen price', function (array $offerLines, int $status) {
+    fakePaystackInitialize();
+    $id = (string) nypVariant(['stock' => 500])->id;
+
+    nypCheckout($this, array_map(
+        fn (int $quantity) => ['variantId' => $id, 'quantity' => $quantity, 'offerPesewas' => 15000],
+        $offerLines,
+    ))->assertStatus($status);
+
+    $this->assertDatabaseCount('orders', $status === 201 ? 1 : 0);
+})->with([
+    'at the limit' => [[5], 201],
+    'over the limit' => [[6], 409],
+    'over it across two lines' => [[3, 3], 409],
+]);
+
+it('has no such limit per item, or at the shop price', function () {
+    fakePaystackInitialize();
+    $variant = nypVariant(['stock' => 500]);
+    $other = nypVariant(['stock' => 500]);
+
+    nypCheckout($this, [
+        ['variantId' => (string) $variant->id, 'quantity' => 40],
+        ['variantId' => (string) $variant->id, 'quantity' => 5, 'offerPesewas' => 15000],
+        ['variantId' => (string) $other->id, 'quantity' => 5, 'offerPesewas' => 15000],
+    ])->assertCreated();
+});
+
 it('prices a shop line and a Name Your Price line for the same variant separately', function () {
     fakePaystackInitialize();
     $variant = nypVariant(['stock' => 3]);

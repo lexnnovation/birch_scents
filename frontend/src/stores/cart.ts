@@ -41,6 +41,15 @@ interface CartState {
 export const cartLineKey = (item: Pick<CartItem, "variantId" | "isNameYourPrice">) =>
   item.isNameYourPrice ? `${item.variantId}:nyp` : item.variantId;
 
+/**
+ * Most of one item per order at a Name Your Price price. Checkout enforces it;
+ * must match `max_quantity` in backend/config/promotions.php.
+ */
+export const MAX_NAME_YOUR_PRICE_QUANTITY = 5;
+
+const allowedQuantity = (item: Pick<CartItem, "isNameYourPrice">, quantity: number) =>
+  item.isNameYourPrice ? Math.min(quantity, MAX_NAME_YOUR_PRICE_QUANTITY) : quantity;
+
 export const useCart = create<CartState>()(
   persist(
     (set) => ({
@@ -56,10 +65,14 @@ export const useCart = create<CartState>()(
           const items = existing
             ? s.items.map((i) =>
                 cartLineKey(i) === key
-                  ? { ...i, unitPricePesewas: item.unitPricePesewas, quantity: i.quantity + qty }
+                  ? {
+                      ...i,
+                      unitPricePesewas: item.unitPricePesewas,
+                      quantity: allowedQuantity(i, i.quantity + qty),
+                    }
                   : i,
               )
-            : [...s.items, { ...item, quantity: qty }];
+            : [...s.items, { ...item, quantity: allowedQuantity(item, qty) }];
           return { items, isOpen: true };
         }),
       updateQty: (lineKey, quantity) =>
@@ -67,7 +80,9 @@ export const useCart = create<CartState>()(
           items:
             quantity <= 0
               ? s.items.filter((i) => cartLineKey(i) !== lineKey)
-              : s.items.map((i) => (cartLineKey(i) === lineKey ? { ...i, quantity } : i)),
+              : s.items.map((i) =>
+                  cartLineKey(i) === lineKey ? { ...i, quantity: allowedQuantity(i, quantity) } : i,
+                ),
         })),
       remove: (lineKey) =>
         set((s) => ({ items: s.items.filter((i) => cartLineKey(i) !== lineKey) })),

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, Minus, Plus } from "lucide-react";
 import type { CartItem } from "@/types";
-import { useCart, cartLineKey } from "@/stores/cart";
+import { useCart, cartLineKey, MAX_NAME_YOUR_PRICE_QUANTITY } from "@/stores/cart";
 import { formatPesewas } from "@/lib/money";
 import { getCategoryImage } from "@/lib/placeholder";
 
@@ -12,6 +12,7 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
   const updateQty = useCart((s) => s.updateQty);
   const remove = useCart((s) => s.remove);
   const key = cartLineKey(item);
+  const atLimit = !!item.isNameYourPrice && item.quantity >= MAX_NAME_YOUR_PRICE_QUANTITY;
 
   return (
     <div className="flex gap-3">
@@ -68,11 +69,17 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
               type="button"
               aria-label="Increase quantity"
               onClick={() => updateQty(key, item.quantity + 1)}
-              className="px-2.5 py-1.5"
+              disabled={atLimit}
+              className="px-2.5 py-1.5 disabled:opacity-30"
             >
               <Plus className="size-3.5" />
             </button>
           </div>
+          {atLimit && (
+            <p className="text-muted-foreground w-full text-xs">
+              You can buy up to {MAX_NAME_YOUR_PRICE_QUANTITY} of this at your price.
+            </p>
+          )}
         </div>
       </div>
     </div>

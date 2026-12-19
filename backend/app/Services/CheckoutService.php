@@ -44,6 +44,7 @@ class CheckoutService
             $subtotal = 0;
             $lines = [];
             $quantityByVariant = [];
+            $offeredByVariant = [];
 
             foreach ($items as $item) {
                 $variant = $variants->get($item['variantId']);
@@ -66,6 +67,16 @@ class CheckoutService
 
                 $offer = $item['offerPesewas'] ?? null;
                 $unitPrice = $offer === null ? $variant->price_pesewas : $this->checkedOffer($variant, (int) $offer);
+
+                if ($offer !== null) {
+                    // Added up across lines, so splitting them can't get round the limit.
+                    $offeredByVariant[$variant->id] = ($offeredByVariant[$variant->id] ?? 0) + $quantity;
+                    $limit = config('promotions.name_your_price.max_quantity');
+
+                    if ($offeredByVariant[$variant->id] > $limit) {
+                        throw new CheckoutFailedException("You can buy up to {$limit} of {$variant->product->name} ({$variant->label}) at a price you choose. Please lower the quantity in your cart.");
+                    }
+                }
 
                 $lineTotal = $unitPrice * $quantity;
                 $subtotal += $lineTotal;
