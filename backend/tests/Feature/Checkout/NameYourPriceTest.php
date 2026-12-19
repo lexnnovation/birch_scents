@@ -62,14 +62,14 @@ it('charges the customer-chosen price for a Name Your Price line', function () {
 
 it('charges offers from the minimum up, including above the regular price', function (int $offer) {
     fakePaystackInitialize();
-    $variant = nypVariant();
+    $variant = nypVariant(['price_pesewas' => 6500, 'min_offer_pesewas' => 5000]);
 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => $offer],
     ])->assertCreated();
 
     $this->assertDatabaseHas('order_items', ['unit_price_pesewas' => $offer, 'is_name_your_price' => true]);
-})->with([15000, 24500, 24501, 60000, 1000000]);
+})->with([5000, 6500, 6501, 20000]);
 
 it('rejects an offer below the minimum', function () {
     fakePaystackInitialize();
@@ -100,7 +100,7 @@ it('rejects a zero or non-integer offer as a validation error', function (mixed 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => $offer],
     ])->assertStatus(422)->assertJsonValidationErrors(['items.0.offerPesewas']);
-})->with([0, -100, 150.5, 'cheap', 1000001]);
+})->with([0, -100, 150.5, 'cheap', 20001]);
 
 it('still charges the shop price on a Name Your Price variant bought without an offer', function () {
     fakePaystackInitialize();
@@ -254,8 +254,14 @@ function nypOffer($test, ProductVariant $variant, int $offer)
     ]);
 }
 
+it('tells the shopper the most they can offer', function () {
+    nypOffer($this, nypVariant(), 20001)
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'Please enter an offer of GH₵ 200 or less.');
+});
+
 it('answers an offer without revealing the minimum', function (int $offer, string $result, string $message) {
-    $variant = nypVariant(['price_pesewas' => 25000, 'min_offer_pesewas' => 6000]);
+    $variant = nypVariant(['price_pesewas' => 10000, 'min_offer_pesewas' => 6000]);
 
     nypOffer($this, $variant, $offer)
         ->assertOk()
@@ -266,8 +272,8 @@ it('answers an offer without revealing the minimum', function (int $offer, strin
     'one pesewa short' => [5999, 'low', 'Your offer is a little too low. Please try again.'],
     'exactly the minimum' => [6000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
     'above the minimum' => [6200, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
-    'the regular price' => [25000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
-    'above the regular price' => [60000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
+    'the regular price' => [10000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
+    'above the regular price' => [20000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
 ]);
 
 it('uses a new minimum as soon as an admin saves it', function () {
@@ -294,7 +300,7 @@ it('rejects malformed offers', function (array $body) {
     'nothing' => [[]],
     'a fraction' => [['variantId' => '1', 'offerPesewas' => 60.5]],
     'zero' => [['variantId' => '1', 'offerPesewas' => 0]],
-    'a slip of the finger' => [['variantId' => '1', 'offerPesewas' => 1000001]],
+    'a slip of the finger' => [['variantId' => '1', 'offerPesewas' => 20001]],
     'a list of variants' => [['variantId' => ['1'], 'offerPesewas' => 6000]],
 ]);
 

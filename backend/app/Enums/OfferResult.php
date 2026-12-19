@@ -9,12 +9,12 @@ enum OfferResult: string
     case Low = 'low';
 
     /**
-     * The highest offer taken, GH₵ 10,000 an item. Paying above the regular
-     * price is welcome; this only stops a slip of the finger.
+     * The highest offer taken, GH₵ 200 an item, whatever its regular price.
+     * Below that, paying more than the regular price is welcome.
      */
-    public const MAX_PESEWAS = 1_000_000;
+    public const MAX_PESEWAS = 20_000;
 
-    public const MAX_MESSAGE = 'Please enter an offer of GH₵ 10,000 or less.';
+    public const MAX_MESSAGE = 'Please enter an offer of GH₵ 200 or less.';
 
     public static function for(int $offer, int $minimum): self
     {
