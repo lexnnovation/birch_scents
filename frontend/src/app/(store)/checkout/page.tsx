@@ -10,6 +10,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { checkout, DELIVERY_FEE_PESEWAS } from "@/lib/api/checkout";
 import { getProfile } from "@/lib/api/account";
 import type { ApiError, CartItem, UserProfile } from "@/types";
+import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -279,9 +280,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
           >
             {placing ? "Opening payment…" : "Place order"}
           </Button>
-          <p className="text-muted-foreground mt-3 text-center text-xs">
-            Secure payment with Paystack
-          </p>
+          <PaymentMethods className="mt-4 items-center" />
         </aside>
       </div>
     </form>

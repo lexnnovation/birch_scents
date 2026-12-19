@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 
 const shopLinks = [
   { label: "Reed Diffusers", href: "/shop/reed-diffusers" },
@@ -25,6 +26,7 @@ export function Footer() {
             Ghana&rsquo;s premier luxury home fragrance brand. FDA-approved, long-lasting scents
             made in Accra. Inhale and feel the difference.
           </p>
+          <PaymentMethods className="mt-6" />
         </div>
 
         <div>

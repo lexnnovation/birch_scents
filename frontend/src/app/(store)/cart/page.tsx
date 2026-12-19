@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCart, cartSubtotal, cartLineKey } from "@/stores/cart";
 import { CartLineItem } from "@/components/cart/CartLineItem";
+import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { formatPesewas } from "@/lib/money";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -43,6 +44,7 @@ export default function CartPage() {
             <Button asChild variant="brand" size="pill" className="mt-6 w-full">
               <Link href="/checkout">Checkout</Link>
             </Button>
+            <PaymentMethods className="mt-4 items-center" />
           </aside>
         </div>
       )}
