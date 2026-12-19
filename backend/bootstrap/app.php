@@ -23,6 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
         ]);
 
+        // Production sits behind Coolify's Traefik on a private Docker network.
+        // Trusting only private addresses gives the rate limiters each
+        // visitor's real IP, while a public client can't spoof one.
+        $middleware->trustProxies(
+            at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         // Laravel sorts throttle middleware ahead of unknown middleware, so
         // without this the per-user rate limiters run before the JWT is
         // verified, see no user, and fall back to IP (one shared counter for

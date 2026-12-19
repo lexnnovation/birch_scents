@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateStockRequest;
-use App\Http\Resources\ProductVariantResource;
+use App\Http\Resources\AdminProductVariantResource;
 use App\Models\ProductVariant;
 use Illuminate\Http\JsonResponse;
 
@@ -15,6 +15,6 @@ class VariantController extends Controller
     {
         $variant->update(['stock' => $request->validated()['stock']]);
 
-        return response()->json(['data' => new ProductVariantResource($variant)]);
+        return response()->json(['data' => new AdminProductVariantResource($variant)]);
     }
 }

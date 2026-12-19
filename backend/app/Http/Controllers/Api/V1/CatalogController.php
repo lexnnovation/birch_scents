@@ -90,7 +90,7 @@ class CatalogController extends Controller
             $wanted = filter_var($data['nameYourPrice'], FILTER_VALIDATE_BOOLEAN);
             $products = array_filter($products, function ($p) use ($wanted) {
                 foreach ($p['variants'] as $v) {
-                    if (($v['minOfferPesewas'] ?? null) !== null) {
+                    if ($v['isNameYourPrice']) {
                         return $wanted;
                     }
                 }

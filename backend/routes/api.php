@@ -42,6 +42,11 @@ Route::middleware('throttle:300,1')->group(function () {
     Route::get('promotions/name-your-price', [PromotionController::class, 'nameYourPrice']);
 });
 
+// Offers come straight from each shopper's browser, so they are limited per
+// shopper (AppServiceProvider) to slow down guessing at the minimum.
+Route::post('promotions/name-your-price/offers', [PromotionController::class, 'offer'])
+    ->middleware('throttle:offers');
+
 // Customer routes — own data only. Throttled per user (limiters defined in
 // AppServiceProvider); checkout is tighter still.
 Route::middleware(['auth.supabase', 'throttle:customer'])->group(function () {

@@ -31,10 +31,10 @@ use Illuminate\Support\Facades\Cache;
  */
 class CatalogCache
 {
-    private const KEY = 'catalog:snapshot';
+    private const KEY = 'catalog:snapshot:v2';
 
     /**
-     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>}
+     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, array{minimum: int, price: int}>}
      */
     public function snapshot(): array
     {
@@ -65,6 +65,17 @@ class CatalogCache
         return null;
     }
 
+    /**
+     * The Name Your Price range for an active variant, or null when it isn't on
+     * the promo. The minimum is confidential: never return it from an endpoint.
+     *
+     * @return array{minimum: int, price: int}|null
+     */
+    public function offerRange(string $variantId): ?array
+    {
+        return $this->snapshot()['offers'][$variantId] ?? null;
+    }
+
     /** Drop the snapshot so the next public read rebuilds it from Postgres. */
     public function flush(): void
     {
@@ -76,7 +87,7 @@ class CatalogCache
      * what the public endpoints are allowed to surface (CLAUDE.md §5): active
      * products, each with only its active variants.
      *
-     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>}
+     * @return array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, offers: array<int, array{minimum: int, price: int}>}
      */
     private function build(): array
     {
@@ -95,6 +106,13 @@ class CatalogCache
             'categories' => json_decode(CategoryResource::collection(
                 Category::orderBy('sort_order')->get()
             )->toJson(), true),
+            'offers' => $products->flatMap->variants
+                ->filter->isNameYourPrice()
+                ->mapWithKeys(fn ($v) => [$v->id => [
+                    'minimum' => $v->min_offer_pesewas,
+                    'price' => $v->price_pesewas,
+                ]])
+                ->all(),
         ];
     }
 }

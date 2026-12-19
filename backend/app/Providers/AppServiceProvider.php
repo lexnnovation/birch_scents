@@ -30,5 +30,13 @@ class AppServiceProvider extends ServiceProvider
         // Each checkout attempt creates an order and calls Paystack, so it
         // gets a much tighter limit than ordinary reads.
         RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+
+        // Name Your Price guesses, counted per connection and product. Mobile
+        // carriers put many shoppers behind one IP, so a per-IP count alone
+        // would lock out strangers; the wider limit only stops scripts.
+        RateLimiter::for('offers', fn (Request $request) => [
+            Limit::perMinute(20)->by('offer:'.$request->ip().':'.md5(json_encode($request->input('variantId')))),
+            Limit::perMinute(200)->by('offers:'.$request->ip()),
+        ]);
     }
 }

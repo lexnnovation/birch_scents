@@ -148,7 +148,7 @@ it('prices a shop line and a Name Your Price line for the same variant separatel
     $this->assertDatabaseHas('orders', ['subtotal_pesewas' => 24500 + 30000]);
 });
 
-it('lists only Name Your Price products when filtered, and exposes the minimum', function () {
+it('lists only Name Your Price products when filtered, and never exposes the minimum', function () {
     $nyp = nypVariant();
     $regular = nypVariant(['min_offer_pesewas' => null]);
 
@@ -156,7 +156,12 @@ it('lists only Name Your Price products when filtered, and exposes the minimum',
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', (string) $nyp->product_id)
-        ->assertJsonPath('data.0.variants.0.minOfferPesewas', 15000);
+        ->assertJsonPath('data.0.variants.0.isNameYourPrice', true)
+        ->assertJsonMissingPath('data.0.variants.0.minOfferPesewas');
+
+    $this->getJson("/api/v1/products/{$nyp->product->slug}")
+        ->assertOk()
+        ->assertJsonMissingPath('data.variants.0.minOfferPesewas');
 
     $this->getJson('/api/v1/products?nameYourPrice=false')
         ->assertOk()
@@ -250,4 +255,71 @@ it('publishes the sale window in UTC', function () {
             'startsAt' => '2026-12-20T00:00:00Z',
             'endsAt' => '2026-12-27T23:59:59Z',
         ]]);
+});
+
+function nypOffer($test, ProductVariant $variant, int $offer)
+{
+    return $test->postJson('/api/v1/promotions/name-your-price/offers', [
+        'variantId' => (string) $variant->id,
+        'offerPesewas' => $offer,
+    ]);
+}
+
+it('answers an offer without revealing the minimum', function (int $offer, string $result, string $message) {
+    $variant = nypVariant(['price_pesewas' => 25000, 'min_offer_pesewas' => 6000]);
+
+    nypOffer($this, $variant, $offer)
+        ->assertOk()
+        ->assertExactJson(['data' => ['result' => $result, 'message' => $message]]);
+})->with([
+    'far too low' => [5000, 'low', 'Offer not accepted. Please name another price.'],
+    'just outside 10%' => [5399, 'low', 'Offer not accepted. Please name another price.'],
+    'exactly 10% under' => [5400, 'close', 'Your offer is a little too low. Please try again.'],
+    'a little too low' => [5500, 'close', 'Your offer is a little too low. Please try again.'],
+    'one pesewa short' => [5999, 'close', 'Your offer is a little too low. Please try again.'],
+    'exactly the minimum' => [6000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
+    'above the minimum' => [6200, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
+    'the regular price' => [25000, 'accepted', 'Congratulations! Your offer has been accepted. Proceed to checkout.'],
+    'above the regular price' => [25001, 'high', 'No need to pay more than the regular price.'],
+]);
+
+it('uses a new minimum as soon as an admin saves it', function () {
+    $variant = nypVariant();
+    nypOffer($this, $variant, 12000)->assertJsonPath('data.result', 'low');
+
+    $variant->update(['min_offer_pesewas' => 12000]);
+
+    nypOffer($this, $variant, 12000)->assertJsonPath('data.result', 'accepted');
+});
+
+it('answers no offers outside the sale or for products not on the promo', function () {
+    nypOffer($this, nypVariant(['min_offer_pesewas' => null]), 20000)->assertStatus(409);
+    nypOffer($this, nypVariant(['is_active' => false]), 20000)->assertStatus(409);
+
+    $variant = nypVariant();
+    $this->travelTo(CarbonImmutable::parse('2026-12-19 23:59:59', 'UTC'));
+    nypOffer($this, $variant, 20000)->assertStatus(409);
+});
+
+it('rejects malformed offers', function (array $body) {
+    $this->postJson('/api/v1/promotions/name-your-price/offers', $body)->assertStatus(422);
+})->with([
+    'nothing' => [[]],
+    'a fraction' => [['variantId' => '1', 'offerPesewas' => 60.5]],
+    'zero' => [['variantId' => '1', 'offerPesewas' => 0]],
+    'a list of variants' => [['variantId' => ['1'], 'offerPesewas' => 6000]],
+]);
+
+it('limits guesses per visitor behind the proxy, not for everyone at once', function () {
+    $variant = nypVariant();
+    $from = fn (string $ip) => $this
+        ->withServerVariables(['REMOTE_ADDR' => '10.0.1.5'])
+        ->withHeader('X-Forwarded-For', $ip);
+
+    for ($i = 0; $i < 20; $i++) {
+        nypOffer($from('41.66.1.1'), $variant, 5000)->assertOk();
+    }
+
+    nypOffer($from('41.66.1.1'), $variant, 5000)->assertStatus(429);
+    nypOffer($from('41.66.1.2'), $variant, 5000)->assertOk();
 });

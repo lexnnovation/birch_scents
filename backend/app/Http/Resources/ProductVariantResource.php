@@ -16,7 +16,9 @@ class ProductVariantResource extends JsonResource
             'sku' => $this->sku,
             'pricePesewas' => $this->price_pesewas,
             'compareAtPesewas' => $this->compare_at_pesewas,
-            'minOfferPesewas' => $this->min_offer_pesewas,
+            // Only whether it is on the promo: the minimum itself is confidential
+            // and goes out through AdminProductVariantResource alone.
+            'isNameYourPrice' => $this->isNameYourPrice(),
             'stock' => $this->stock,
             'isActive' => $this->is_active,
         ];

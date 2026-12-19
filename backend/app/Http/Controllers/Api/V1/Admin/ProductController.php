@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
-use App\Http\Resources\ProductResource;
+use App\Http\Resources\AdminProductResource;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +28,7 @@ class ProductController extends Controller
             ->paginate($perPage, page: max((int) $request->integer('page', 1), 1));
 
         return response()->json([
-            'data' => ProductResource::collection($paginator->items()),
+            'data' => AdminProductResource::collection($paginator->items()),
             'meta' => [
                 'currentPage' => $paginator->currentPage(),
                 'perPage' => $paginator->perPage(),
@@ -44,7 +44,7 @@ class ProductController extends Controller
 
         $product = Product::create([...$request->toModelAttributes(), 'category_id' => $categoryId]);
 
-        return response()->json(['data' => new ProductResource($product->load(['category', 'variants']))], 201);
+        return response()->json(['data' => new AdminProductResource($product->load(['category', 'variants']))], 201);
     }
 
     public function update(UpdateProductRequest $request, Product $product): JsonResponse
@@ -57,7 +57,7 @@ class ProductController extends Controller
 
         $product->update($attributes);
 
-        return response()->json(['data' => new ProductResource($product->load(['category', 'variants']))]);
+        return response()->json(['data' => new AdminProductResource($product->load(['category', 'variants']))]);
     }
 
     public function destroy(Product $product): Response
