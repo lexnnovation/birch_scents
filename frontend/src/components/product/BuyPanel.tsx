@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ComboPicker } from "@/components/product/ComboPicker";
-import type { ComboPiece } from "@/lib/combos";
+import { useComboSelection } from "@/components/product/ComboSelection";
 import { formatPesewas, discountPercent } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/stores/cart";
@@ -15,18 +15,14 @@ import { useCart } from "@/stores/cart";
  * Purchase panel — size selector, quantity, price, and add-to-cart. A combo
  * also gets a scent menu per piece, and needs all of them picked.
  */
-export function BuyPanel({
-  product,
-  comboPieces,
-}: {
-  product: Product;
-  comboPieces: ComboPiece[] | null;
-}) {
+export function BuyPanel({ product }: { product: Product }) {
   const firstActive =
     product.variants.find((v) => v.isActive && v.stock > 0) ?? product.variants[0];
   const [variant, setVariant] = useState<ProductVariant>(firstActive);
   const [qty, setQty] = useState(1);
-  const [chosen, setChosen] = useState<string[]>(() => comboPieces?.map(() => "") ?? []);
+  const combo = useComboSelection();
+  const picks = combo?.picks.filter((pick) => pick !== null) ?? [];
+  const incomplete = combo !== null && picks.length < combo.pieces.length;
   const [showMissing, setShowMissing] = useState(false);
   const addItem = useCart((s) => s.add);
 
@@ -34,20 +30,15 @@ export function BuyPanel({
   const outOfStock =
     !variant.isActive ||
     variant.stock <= 0 ||
-    !!comboPieces?.some((piece) => piece.options.length === 0);
+    !!combo?.pieces.some((piece) => piece.options.length === 0);
 
   function add() {
-    if (chosen.includes("")) {
+    if (incomplete) {
       setShowMissing(true);
       return;
     }
     // e.g. "Cloud 9 Reed Diffuser, Orchid Room & Fabric Spray, ...", as the order will say.
-    const scents = comboPieces
-      ?.map((piece, i) => {
-        const option = piece.options.find((o) => o.variantId === chosen[i]);
-        return `${option?.scent} ${piece.name}`;
-      })
-      .join(", ");
+    const scents = combo && picks.map((p, i) => `${p.scent} ${combo.pieces[i].name}`).join(", ");
     addItem(
       {
         variantId: variant.id,
@@ -58,13 +49,11 @@ export function BuyPanel({
         variantLabel: scents ?? variant.label,
         imageUrl: product.imageUrl,
         unitPricePesewas: variant.pricePesewas,
-        ...(comboPieces ? { choices: chosen } : {}),
+        ...(combo ? { choices: picks.map((p) => p.variantId) } : {}),
       },
       qty,
     );
-    toast.success(
-      `Added ${qty} × ${product.name}${comboPieces ? "" : ` (${variant.label})`} to cart`,
-    );
+    toast.success(`Added ${qty} × ${product.name}${combo ? "" : ` (${variant.label})`} to cart`);
   }
 
   return (
@@ -115,13 +104,11 @@ export function BuyPanel({
         </div>
       )}
 
-      {comboPieces && (
+      {combo && (
         <ComboPicker
-          pieces={comboPieces}
-          chosen={chosen}
-          onChoose={(index, variantId) =>
-            setChosen((c) => c.map((id, i) => (i === index ? variantId : id)))
-          }
+          pieces={combo.pieces}
+          chosen={combo.picks.map((pick) => pick?.variantId ?? "")}
+          onChoose={combo.choose}
           showMissing={showMissing}
         />
       )}
@@ -161,7 +148,7 @@ export function BuyPanel({
           )}
         </Button>
       </div>
-      {showMissing && chosen.includes("") && (
+      {showMissing && incomplete && (
         <p role="alert" className="text-destructive mt-3 text-sm">
           Choose a scent for each item to add this set to your cart.
         </p>

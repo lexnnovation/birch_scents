@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getComboPieces } from "@/lib/combos";
 import { getProductBySlug, getRelatedProducts } from "@/lib/api";
+import { ComboGallery } from "@/components/product/ComboGallery";
+import { ComboSelectionProvider } from "@/components/product/ComboSelection";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { BuyPanel } from "@/components/product/BuyPanel";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -54,31 +56,33 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-310 px-4 py-10 md:px-8">
-      <div className="grid gap-10 md:grid-cols-2">
-        <ProductGallery product={product} />
+      <ComboSelectionProvider key={product.slug} pieces={comboPieces}>
+        <div className="grid gap-10 md:grid-cols-2">
+          {comboPieces ? <ComboGallery product={product} /> : <ProductGallery product={product} />}
 
-        <div>
-          <p className="eyebrow">{product.categoryName}</p>
-          <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">{product.name}</h1>
-          <p className="text-muted-foreground mt-2">{product.tagline}</p>
+          <div>
+            <p className="eyebrow">{product.categoryName}</p>
+            <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">{product.name}</h1>
+            <p className="text-muted-foreground mt-2">{product.tagline}</p>
 
-          <BuyPanel key={product.slug} product={product} comboPieces={comboPieces} />
+            <BuyPanel product={product} />
 
-          <div className="border-border mt-8 border-t pt-6">
-            <p className="eyebrow mb-2">Description</p>
-            {/* pre-line keeps line breaks typed into a description, e.g. a combo's item list. */}
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-              {product.description}
-            </p>
-            {product.scentNotes && (
-              <>
-                <p className="eyebrow mt-6 mb-2">Scent notes</p>
-                <p className="text-muted-foreground">{product.scentNotes}</p>
-              </>
-            )}
+            <div className="border-border mt-8 border-t pt-6">
+              <p className="eyebrow mb-2">Description</p>
+              {/* pre-line keeps line breaks typed into a description, e.g. a combo's item list. */}
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+                {product.description}
+              </p>
+              {product.scentNotes && (
+                <>
+                  <p className="eyebrow mt-6 mb-2">Scent notes</p>
+                  <p className="text-muted-foreground">{product.scentNotes}</p>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </ComboSelectionProvider>
 
       {related.length > 0 && (
         <section className="mt-20">
