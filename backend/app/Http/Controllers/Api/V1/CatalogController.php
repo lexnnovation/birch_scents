@@ -104,14 +104,20 @@ class CatalogController extends Controller
             // altogether: the term is compared as literal text, so a "%" or "_"
             // in a search box is just a character on every database driver —
             // no escaping, and no injection surface at all.
-            $products = array_filter($products, function ($p) use ($data) {
-                foreach (['name', 'tagline', 'scentNotes'] as $field) {
-                    if ($p[$field] !== null && mb_stripos($p[$field], $data['search']) !== false) {
-                        return true;
+            // Every word must appear somewhere, so "snow melon diffuser" finds
+            // Snow Melon among the reed diffusers.
+            $words = preg_split('/\s+/u', trim($data['search']), flags: PREG_SPLIT_NO_EMPTY) ?: [];
+
+            $products = array_filter($products, function ($p) use ($words) {
+                $text = implode("\n", array_filter([$p['name'], $p['tagline'], $p['scentNotes'], $p['categoryName']]));
+
+                foreach ($words as $word) {
+                    if (mb_stripos($text, $word) === false) {
+                        return false;
                     }
                 }
 
-                return false;
+                return true;
             });
         }
 

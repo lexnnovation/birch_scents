@@ -98,6 +98,21 @@ it('searches products by name, tagline, or scent notes (case-insensitive)', func
     expect(collect($byScentNotes->json('data'))->pluck('name'))->toContain('Snow Melon');
 });
 
+it('searches by category, and by scent and category together', function () {
+    $diffusers = Category::factory()->create(['name' => 'Reed Diffusers']);
+    $oils = Category::factory()->create(['name' => 'Fragrance Oils']);
+    $text = ['tagline' => null, 'scent_notes' => null];
+    Product::factory()->create(['name' => 'Snow Melon', 'category_id' => $diffusers->id, ...$text]);
+    Product::factory()->create(['name' => 'Caramel', 'category_id' => $diffusers->id, ...$text]);
+    Product::factory()->create(['name' => 'Snow Melon Oil', 'category_id' => $oils->id, ...$text]);
+
+    $names = fn (string $term) => collect($this->getJson('/api/v1/products?search='.urlencode($term))->assertOk()->json('data'))->pluck('name')->all();
+
+    expect($names('diffuser'))->toEqualCanonicalizing(['Snow Melon', 'Caramel']);
+    expect($names(' snow  melon diffuser '))->toBe(['Snow Melon']);
+    expect($names('caramel oil'))->toBe([]);
+});
+
 it('returns no results for a non-matching search term instead of erroring', function () {
     Product::factory()->create(['name' => 'Snow Melon']);
 
