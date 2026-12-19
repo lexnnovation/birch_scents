@@ -14,7 +14,7 @@ return [
     */
 
     'name_your_price' => [
-        'starts_at' => env('NAME_YOUR_PRICE_STARTS', '2026-12-20 00:00:00'),
+        'starts_at' => env('NAME_YOUR_PRICE_STARTS', '2026-12-20 06:00:00'),
         'ends_at' => env('NAME_YOUR_PRICE_ENDS', '2026-12-27 23:59:59'),
         'timezone' => 'Africa/Accra',
     ],

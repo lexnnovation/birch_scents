@@ -28,8 +28,21 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('customer', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
 
         // Each checkout attempt creates an order and calls Paystack, so it
-        // gets a much tighter limit than ordinary reads.
-        RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+        // gets a much tighter limit than ordinary reads. Guests are counted by
+        // email, because mobile carriers put many shoppers behind one IP; the
+        // wider per-IP limit stops a script cycling through addresses.
+        RateLimiter::for('checkout', function (Request $request) {
+            if ($request->user()) {
+                return Limit::perMinute(10)->by('checkout:user:'.$request->user()->id);
+            }
+
+            $email = json_encode($request->input('email'));
+
+            return [
+                Limit::perMinute(10)->by('checkout:email:'.md5(strtolower($email))),
+                Limit::perMinute(60)->by('checkout:ip:'.$request->ip()),
+            ];
+        });
 
         // Name Your Price guesses, counted per connection and product. Mobile
         // carriers put many shoppers behind one IP, so a per-IP count alone

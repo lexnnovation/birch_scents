@@ -11,7 +11,6 @@ const helpLinks = [
   { label: "Shop All", href: "/shop" },
   { label: "Promotions", href: "/promotions" },
   { label: "For Wholesalers", href: "/#for-wholesalers" },
-  { label: "My Orders", href: "/orders" },
 ];
 
 export function Footer() {

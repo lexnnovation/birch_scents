@@ -15,26 +15,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPesewas } from "@/lib/money";
 
-type Form = { name: string; phone: string; address: string; city: string; note: string };
+type Form = {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  note: string;
+};
 
 export default function CheckoutPage() {
   const hydrated = useHydrated();
   const items = useCart((s) => s.items);
   const { user, loading: authLoading } = useUser();
   const isSignedIn = !!user;
-  const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
-  // Auth gate: signed-out shoppers are routed to sign in, then back to checkout.
-  useEffect(() => {
-    if (!authLoading && !isSignedIn) {
-      router.replace(`/login?redirectTo=${encodeURIComponent("/checkout")}`);
-    }
-  }, [authLoading, isSignedIn, router]);
-
-  // Pre-fills the form from the saved Personal Information profile. Fails
-  // soft on error — pre-fill is a convenience, not a requirement to check out.
+  // No account is needed to buy. For someone who is signed in, the form is
+  // pre-filled from their saved profile. Fails soft on error — pre-fill is a
+  // convenience, not a requirement to check out.
   useEffect(() => {
     if (!isSignedIn) return;
     getProfile()
@@ -43,7 +43,7 @@ export default function CheckoutPage() {
       .finally(() => setProfileLoading(false));
   }, [isSignedIn]);
 
-  if (!hydrated || authLoading || !isSignedIn || profileLoading) {
+  if (!hydrated || authLoading || (isSignedIn && profileLoading)) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <p className="text-muted-foreground text-sm">Loading checkout…</p>
@@ -66,7 +66,7 @@ export default function CheckoutPage() {
   }
 
   // Only mounts once hydrated (so the persisted store has already rehydrated)
-  // and the profile fetch has settled — its initial form state can safely
+  // and any profile fetch has settled — its initial form state can safely
   // read `profile` synchronously with no separate prefill effect needed.
   return <CheckoutForm items={items} profile={profile} />;
 }
@@ -78,6 +78,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
   const [form, setForm] = useState<Form>(() => ({
     name: profile?.name ?? "",
     phone: profile?.phone ?? "",
+    email: profile?.email ?? "",
     address: profile?.address ?? "",
     city: profile?.city ?? "",
     note: "",
@@ -99,6 +100,8 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     const e: Partial<Record<keyof Form, string>> = {};
     if (!form.name.trim()) e.name = "Enter your name";
     if (!/^[0-9+\s-]{7,}$/.test(form.phone.trim())) e.phone = "Enter a valid phone number";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      e.email = "Enter a valid email address";
     if (!form.address.trim()) e.address = "Enter your delivery address";
     if (!form.city.trim()) e.city = "Enter your city";
     setErrors(e);
@@ -120,14 +123,14 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     };
 
     try {
-      const result = await checkout(items, deliveryDetails);
+      const result = await checkout(items, form.email.trim(), deliveryDetails);
       // Deliberately not saved back to the Personal Information profile — a
       // one-off destination typed here shouldn't silently become the new
       // default. Only the /account/profile page can change that.
       // Stashing the order number (survives reloads) lets any later
       // storefront page catch up and clear the cart even if the webhook
       // confirms after /checkout/callback has stopped polling.
-      setPendingOrder(result.orderNumber);
+      setPendingOrder(result.orderNumber, result.orderKey);
 
       // Resumes the same server-initialized transaction (same amount, same
       // reference) in a popup over this page instead of a full-page
@@ -140,7 +143,9 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
       const popup = new Paystack();
       popup.resumeTransaction(result.accessCode, {
         onSuccess: () => {
-          router.push(`/checkout/callback?orderNumber=${encodeURIComponent(result.orderNumber)}`);
+          router.push(
+            `/checkout/callback?${new URLSearchParams({ orderNumber: result.orderNumber, key: result.orderKey })}`,
+          );
         },
         onCancel: () => {
           setPlacing(false);
@@ -155,15 +160,6 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
       });
     } catch (err) {
       const apiError = err as ApiError;
-
-      // Session died between loading checkout and submitting it — send them
-      // to sign in and back. The cart is untouched (localStorage), so it's
-      // still there once they're back on this page.
-      if (apiError.status === 401) {
-        toast.error("Your session has expired. Please sign in again to finish checking out.");
-        router.push(`/login?redirectTo=${encodeURIComponent("/checkout")}`);
-        return;
-      }
 
       const message =
         apiError.message || "Something went wrong placing your order. Please try again.";
@@ -187,6 +183,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               value={form.name}
               onChange={set("name")}
               error={errors.name}
+              autoComplete="name"
             />
             <Field
               id="phone"
@@ -195,6 +192,17 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               onChange={set("phone")}
               error={errors.phone}
               inputMode="tel"
+              autoComplete="tel"
+            />
+            <Field
+              id="email"
+              label="Email address"
+              value={form.email}
+              onChange={set("email")}
+              error={errors.email}
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
             />
             <Field
               id="address"
@@ -202,6 +210,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               value={form.address}
               onChange={set("address")}
               error={errors.address}
+              autoComplete="street-address"
             />
             <Field
               id="city"
@@ -209,6 +218,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               value={form.city}
               onChange={set("city")}
               error={errors.city}
+              autoComplete="address-level2"
             />
             <Field
               id="note"

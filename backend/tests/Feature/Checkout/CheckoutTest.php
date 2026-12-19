@@ -18,10 +18,6 @@ function validDelivery(array $overrides = []): array
     ], $overrides);
 }
 
-it('rejects unauthenticated checkout', function () {
-    $this->postJson('/api/v1/checkout', ['items' => [], 'delivery' => validDelivery()])->assertStatus(401);
-});
-
 it('rejects checkout with missing delivery fields', function () {
     $user = User::factory()->create(['supabase_id' => (string) Str::uuid()]);
     $token = tokenFor($user->supabase_id);

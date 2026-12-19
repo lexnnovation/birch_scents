@@ -9,9 +9,9 @@ import { useUser } from "@/lib/supabase/use-user";
 import { createClient } from "@/lib/supabase/client";
 
 /**
- * Header account control, backed by the real Supabase session (CLAUDE.md
- * §6). Signed-out → link to sign in. Signed-in → a small menu with orders
- * + sign out.
+ * Header account menu, backed by the real Supabase session (CLAUDE.md §6).
+ * Buying needs no account, so shoppers who aren't signed in see nothing here;
+ * anyone who is keeps their orders, details and sign out.
  */
 export function AccountButton() {
   const { user, loading } = useUser();
@@ -35,14 +35,7 @@ export function AccountButton() {
     };
   }, [open]);
 
-  // Before the session check resolves, render a stable link so markup matches the server.
-  if (loading || !user) {
-    return (
-      <Link href="/login" aria-label="Sign in" className="hidden md:inline-flex">
-        <User className="size-5" />
-      </Link>
-    );
-  }
+  if (loading || !user) return null;
 
   async function onSignOut() {
     await createClient().auth.signOut();

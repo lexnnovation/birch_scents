@@ -261,6 +261,9 @@ export function AdminOrders() {
                   <div className="text-sm">
                     <p className="font-medium">{selected.delivery.name}</p>
                     <p className="text-muted-foreground">{selected.delivery.phone}</p>
+                    {selected.customerEmail && (
+                      <p className="text-muted-foreground break-all">{selected.customerEmail}</p>
+                    )}
                     <p className="text-muted-foreground">
                       {selected.delivery.address}, {selected.delivery.city}
                     </p>

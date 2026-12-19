@@ -15,7 +15,12 @@ class CheckoutController extends Controller
     {
         $data = $request->validated();
 
-        $result = $this->checkoutService->checkout($request->user(), $data['items'], $data['delivery']);
+        $result = $this->checkoutService->checkout(
+            user: $request->user(),
+            email: $data['email'] ?? $request->user()->email,
+            items: $data['items'],
+            delivery: $data['delivery'],
+        );
         $order = $result['order'];
 
         return response()->json(['data' => [
@@ -23,6 +28,8 @@ class CheckoutController extends Controller
             'accessCode' => $result['accessCode'],
             'reference' => $order->payment->reference,
             'orderNumber' => $order->order_number,
+            // Only ever returned here; the database keeps just a hash.
+            'orderKey' => $result['orderKey'],
         ]], 201);
     }
 }

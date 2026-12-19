@@ -2,10 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Order */
+/** @mixin Order */
 class OrderResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -17,6 +18,7 @@ class OrderResource extends JsonResource
             'subtotalPesewas' => $this->subtotal_pesewas,
             'deliveryFeePesewas' => $this->delivery_fee_pesewas,
             'totalPesewas' => $this->total_pesewas,
+            'customerEmail' => $this->customer_email ?? $this->whenLoaded('user', fn () => $this->user?->email),
             'delivery' => [
                 'name' => $this->delivery_name,
                 'phone' => $this->delivery_phone,

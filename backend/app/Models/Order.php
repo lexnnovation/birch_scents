@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'order_number',
     'user_id',
+    'customer_email',
+    'access_key_hash',
     'status',
     'subtotal_pesewas',
     'delivery_fee_pesewas',
@@ -44,7 +46,19 @@ class Order extends Model
         return 'order_number';
     }
 
-    /** @return BelongsTo<User, $this> */
+    /** Whether this is the secret key from the order's confirmation link. */
+    public function isOpenedBy(?string $key): bool
+    {
+        return $key !== null
+            && $this->access_key_hash !== null
+            && hash_equals($this->access_key_hash, hash('sha256', $key));
+    }
+
+    /**
+     * The account that placed the order; null for a guest.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -137,6 +137,7 @@ export interface Order {
   subtotalPesewas: number;
   deliveryFeePesewas: number;
   totalPesewas: number;
+  customerEmail?: string | null;
   delivery: DeliveryDetails;
   items: OrderItem[];
   createdAt: string;

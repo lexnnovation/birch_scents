@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { getOrderByNumber } from "@/lib/api/orders";
 import { useUser } from "@/lib/supabase/use-user";
@@ -11,25 +11,38 @@ import { OrderStatusBadge } from "@/components/order/OrderStatusBadge";
 import { Button } from "@/components/ui/button";
 import { formatPesewas } from "@/lib/money";
 
+function Loading() {
+  return (
+    <div className="mx-auto max-w-lg px-4 py-20 text-center">
+      <Loader2 className="text-muted-foreground mx-auto size-6 animate-spin" />
+    </div>
+  );
+}
+
+/**
+ * Opened with the secret key in the link (guests included), or without one by
+ * the signed-in customer who placed the order.
+ */
 export default function ConfirmationPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Confirmation />
+    </Suspense>
+  );
+}
+
+function Confirmation() {
   const { orderNumber } = useParams<{ orderNumber: string }>();
+  const orderKey = useSearchParams().get("key");
   const { user, loading: authLoading } = useUser();
-  const isSignedIn = !!user;
-  const router = useRouter();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
+  // Without a key the session is what opens the order, so wait for it.
+  const ready = orderKey !== null || !authLoading;
 
   useEffect(() => {
-    if (!authLoading && !isSignedIn) {
-      router.replace(
-        `/login?redirectTo=${encodeURIComponent(`/orders/confirmation/${orderNumber}`)}`,
-      );
-    }
-  }, [authLoading, isSignedIn, router, orderNumber]);
-
-  useEffect(() => {
-    if (!isSignedIn) return;
+    if (!ready) return;
     let active = true;
-    getOrderByNumber(orderNumber)
+    getOrderByNumber(orderNumber, orderKey)
       .then((result) => {
         if (active) setOrder(result);
       })
@@ -39,15 +52,9 @@ export default function ConfirmationPage() {
     return () => {
       active = false;
     };
-  }, [orderNumber, isSignedIn]);
+  }, [orderNumber, orderKey, ready]);
 
-  if (authLoading || !isSignedIn || order === undefined) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <Loader2 className="text-muted-foreground mx-auto size-6 animate-spin" />
-      </div>
-    );
-  }
+  if (order === undefined) return <Loading />;
 
   if (order === null) {
     return (
@@ -74,6 +81,11 @@ export default function ConfirmationPage() {
           Order <span className="text-foreground font-semibold">{order.orderNumber}</span> ·
           we&rsquo;ll be in touch to arrange delivery.
         </p>
+        {orderKey && (
+          <p className="text-muted-foreground mt-2 text-sm">
+            Save this page to check your order later.
+          </p>
+        )}
       </div>
 
       <div className="border-border mt-10 rounded-2xl border p-6">
@@ -128,10 +140,12 @@ export default function ConfirmationPage() {
       </div>
 
       <div className="mt-8 flex justify-center gap-3">
+        {user && (
+          <Button asChild variant="outline" size="pill">
+            <Link href="/orders">My orders</Link>
+          </Button>
+        )}
         <Button asChild variant="brand" size="pill">
-          <Link href="/orders">My orders</Link>
-        </Button>
-        <Button asChild variant="outline" size="pill">
           <Link href="/shop">Continue shopping</Link>
         </Button>
       </div>

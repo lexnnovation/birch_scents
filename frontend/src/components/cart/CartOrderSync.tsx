@@ -16,6 +16,7 @@ import { getOrderByNumber } from "@/lib/api/orders";
 export function CartOrderSync() {
   const hydrated = useHydrated();
   const pendingOrderNumber = useCart((s) => s.pendingOrderNumber);
+  const pendingOrderKey = useCart((s) => s.pendingOrderKey);
   const clear = useCart((s) => s.clear);
   const checked = useRef(false);
 
@@ -23,7 +24,7 @@ export function CartOrderSync() {
     if (!hydrated || !pendingOrderNumber || checked.current) return;
     checked.current = true;
 
-    getOrderByNumber(pendingOrderNumber)
+    getOrderByNumber(pendingOrderNumber, pendingOrderKey)
       .then((order) => {
         if (order && order.status !== "pending") clear();
       })
@@ -31,7 +32,7 @@ export function CartOrderSync() {
         // Stay quiet — this is a background catch-up, not the primary
         // confirmation UX. Next page load tries again.
       });
-  }, [hydrated, pendingOrderNumber, clear]);
+  }, [hydrated, pendingOrderNumber, pendingOrderKey, clear]);
 
   return null;
 }

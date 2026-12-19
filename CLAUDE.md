@@ -190,6 +190,7 @@ Route middleware authorizes: auth-only routes, `EnsureAdmin` for /bo/*
 ```
 
 **Rules**
+- **Buying never needs an account.** `POST /checkout` is open to guests (`auth.supabase.optional`): a valid token attaches the order to the account, anything else is a guest. Each order gets a random secret key; only its SHA-256 hash is stored, and `GET /orders/{orderNumber}/confirmation` opens the order for whoever sends that key as `X-Order-Key`. Never expose an order by its number alone. Accounts still exist, but the storefront doesn't link to them for signed-out shoppers.
 - Laravel never stores passwords and has no login routes. Password reset, email verification, OAuth — all Supabase. (This also means there is no login form anywhere to brute-force — the admin route naming below is obscurity on top of that, not a substitute for it.)
 - Admin status is the `is_admin` boolean on the local `users` table, set manually in the DB for MVP. It is **never** derived from JWT claims or frontend state. The frontend admin shell (`/bo`) reflects this: it renders nothing admin-shaped — no sidebar, no nav, no page content — until an admin-scoped API call confirms access; a non-admin gets redirected to `/shop` before anything is painted, with no "forbidden" messaging. The API middleware (`EnsureAdmin`) is the real gate regardless. The route is named `/bo` rather than `/admin` and is never linked from anywhere in the storefront UI, purely to keep it out of casual discovery/scanners — it is not itself a security control.
 - Reject tokens with unexpected `alg`, missing `sub`, or expired `exp`. Never decode-without-verify.
@@ -217,7 +218,8 @@ products           id, category_id → categories, name, slug (unique), tagline,
                    is_featured, is_active, timestamps
 product_variants   id, product_id → products, label ('50ml'|'100ml'|'Standard'),
                    sku (unique), price_pesewas (bigint), stock (int), is_active
-orders             id, order_number (unique), user_id → users, status
+orders             id, order_number (unique), user_id → users (null = guest),
+                   customer_email, access_key_hash, status
                    (pending|paid|processing|delivered|cancelled),
                    subtotal_pesewas, delivery_fee_pesewas, total_pesewas,
                    delivery_name, delivery_phone, delivery_address, delivery_city,
@@ -248,9 +250,9 @@ payments           id, order_id → orders, provider ('paystack'),
 ## 9. Paystack Integration
 
 ### Flow
-1. `POST /api/v1/checkout` (authenticated): validates cart items against DB (existence, active, stock, **server-side prices**), creates `orders` row (`pending`) + `order_items` + `payments` row, then calls Paystack **Initialize Transaction** with `amount` (pesewas), `currency: GHS`, customer email, our generated unique `reference`, and `callback_url`. Returns `{ authorizationUrl, reference, orderNumber }`.
+1. `POST /api/v1/checkout` (guest or signed in; `email` required for guests): validates cart items against DB (existence, active, stock, **server-side prices**), creates `orders` row (`pending`) + `order_items` + `payments` row, then calls Paystack **Initialize Transaction** with `amount` (pesewas), `currency: GHS`, customer email, our generated unique `reference`, and `callback_url`. Returns `{ authorizationUrl, accessCode, reference, orderNumber, orderKey }`.
 2. Frontend redirects the customer to `authorizationUrl`.
-3. Paystack redirects back to `/checkout/callback?reference=…`; the page polls `GET /api/v1/orders/{orderNumber}` for status. **The redirect never marks anything paid.**
+3. Paystack redirects back to `/checkout/callback?reference=…`; the page polls `GET /api/v1/orders/{orderNumber}/confirmation` for status. **The redirect never marks anything paid.**
 4. Paystack calls `POST /api/v1/webhooks/paystack`. This is the *only* place an order becomes `paid`.
 
 ### Webhook rules (non-negotiable)
@@ -273,7 +275,7 @@ Keys: test keys (`sk_test_…`) locally, live keys only in Coolify production en
 4. Webhook HMAC SHA512 + API re-verification as in §9.
 5. Money = integers only (§8).
 6. All secrets in environment variables. `.env` files are gitignored; commit `.env.example` per app with placeholder values.
-7. Authenticated endpoints behind JWT middleware; admin endpoints additionally behind `EnsureAdmin`. Users can only read their own orders (`where user_id = auth user`).
+7. Authenticated endpoints behind JWT middleware; admin endpoints additionally behind `EnsureAdmin`. Users can only read their own orders (`where user_id = auth user`); a guest reads one order with its secret key (§6).
 8. Eloquent/parameterized queries only — no raw string-interpolated SQL. `$fillable` on all models (mass-assignment protection).
 9. Rate-limit auth-adjacent and checkout endpoints (Laravel throttle).
 10. HTTPS everywhere in production (Coolify-managed Let's Encrypt). Backend `APP_DEBUG=false` in production.

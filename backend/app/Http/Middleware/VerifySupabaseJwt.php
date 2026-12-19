@@ -6,6 +6,7 @@ use App\Models\User;
 use Closure;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -31,10 +32,18 @@ class VerifySupabaseJwt
 
     public function handle(Request $request, Closure $next): Response
     {
+        $problem = $this->authenticate($request);
+
+        return $problem === null ? $next($request) : $this->unauthorized($problem);
+    }
+
+    /** Signs the request in from its token. Returns the problem, or null on success. */
+    public function authenticate(Request $request): ?string
+    {
         $token = $request->bearerToken();
 
         if (! $token) {
-            return $this->unauthorized('Missing bearer token.');
+            return 'Missing bearer token.';
         }
 
         try {
@@ -44,21 +53,21 @@ class VerifySupabaseJwt
             try {
                 $payload = JWT::decode($token, $this->jwks(fresh: true));
             } catch (\Throwable) {
-                return $this->unauthorized('Invalid or expired token.');
+                return 'Invalid or expired token.';
             }
         } catch (\Throwable) {
-            return $this->unauthorized('Invalid or expired token.');
+            return 'Invalid or expired token.';
         }
 
         if (($payload->aud ?? null) !== 'authenticated') {
-            return $this->unauthorized('Invalid token audience.');
+            return 'Invalid token audience.';
         }
 
         $supabaseId = $payload->sub ?? null;
         $email = $payload->email ?? null;
 
         if (! $supabaseId || ! $email) {
-            return $this->unauthorized('Token missing required claims.');
+            return 'Token missing required claims.';
         }
 
         $user = User::firstOrNew(['supabase_id' => $supabaseId]);
@@ -71,11 +80,11 @@ class VerifySupabaseJwt
 
         $request->setUserResolver(fn () => $user);
 
-        return $next($request);
+        return null;
     }
 
     /**
-     * @return array<string, \Firebase\JWT\Key>
+     * @return array<string, Key>
      */
     private function jwks(bool $fresh = false): array
     {

@@ -225,7 +225,7 @@ it('refuses customer-chosen prices before and after the sale window', function (
 
     $this->assertDatabaseCount('orders', 0);
 })->with([
-    'a second before it opens' => '2026-12-19 23:59:59',
+    'a second before it opens' => '2026-12-20 05:59:59',
     'a second after it closes' => '2026-12-28 00:00:00',
 ]);
 
@@ -237,7 +237,7 @@ it('accepts customer-chosen prices at the first and last second of the window', 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => 18000],
     ])->assertCreated();
-})->with(['2026-12-20 00:00:00', '2026-12-27 23:59:59']);
+})->with(['2026-12-20 06:00:00', '2026-12-27 23:59:59']);
 
 it('still sells at the shop price outside the window', function () {
     fakePaystackInitialize();
@@ -252,7 +252,7 @@ it('publishes the sale window in UTC', function () {
     $this->getJson('/api/v1/promotions/name-your-price')
         ->assertOk()
         ->assertExactJson(['data' => [
-            'startsAt' => '2026-12-20T00:00:00Z',
+            'startsAt' => '2026-12-20T06:00:00Z',
             'endsAt' => '2026-12-27T23:59:59Z',
         ]]);
 });

@@ -20,13 +20,15 @@ interface CartState {
    * clear the cart instead of leaving already-purchased items stuck in it.
    */
   pendingOrderNumber: string | null;
+  /** The secret key that lets a guest read that order back. */
+  pendingOrderKey: string | null;
   add: (item: Omit<CartItem, "quantity">, qty?: number) => void;
   /** Takes a `cartLineKey`. */
   updateQty: (lineKey: string, quantity: number) => void;
   /** Takes a `cartLineKey`. */
   remove: (lineKey: string) => void;
   clear: () => void;
-  setPendingOrder: (orderNumber: string | null) => void;
+  setPendingOrder: (orderNumber: string, orderKey: string) => void;
   openCart: () => void;
   closeCart: () => void;
   setOpen: (open: boolean) => void;
@@ -45,6 +47,7 @@ export const useCart = create<CartState>()(
       items: [],
       isOpen: false,
       pendingOrderNumber: null,
+      pendingOrderKey: null,
       add: (item, qty = 1) =>
         set((s) => {
           const key = cartLineKey(item);
@@ -68,8 +71,9 @@ export const useCart = create<CartState>()(
         })),
       remove: (lineKey) =>
         set((s) => ({ items: s.items.filter((i) => cartLineKey(i) !== lineKey) })),
-      clear: () => set({ items: [], pendingOrderNumber: null }),
-      setPendingOrder: (orderNumber) => set({ pendingOrderNumber: orderNumber }),
+      clear: () => set({ items: [], pendingOrderNumber: null, pendingOrderKey: null }),
+      setPendingOrder: (orderNumber, orderKey) =>
+        set({ pendingOrderNumber: orderNumber, pendingOrderKey: orderKey }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
       setOpen: (open) => set({ isOpen: open }),
@@ -77,7 +81,11 @@ export const useCart = create<CartState>()(
     {
       name: "birchscents-cart",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ items: s.items, pendingOrderNumber: s.pendingOrderNumber }),
+      partialize: (s) => ({
+        items: s.items,
+        pendingOrderNumber: s.pendingOrderNumber,
+        pendingOrderKey: s.pendingOrderKey,
+      }),
     },
   ),
 );

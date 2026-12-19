@@ -14,6 +14,8 @@ export interface CheckoutResult {
   accessCode: string;
   reference: string;
   orderNumber: string;
+  /** Secret key that opens this order's confirmation without an account. */
+  orderKey: string;
 }
 
 /**
@@ -21,12 +23,17 @@ export interface CheckoutResult {
  * initialization (CLAUDE.md §8, §9). The server recomputes every price and
  * the total. A shop-price line sends only variantId/quantity. A Name Your
  * Price line also sends the customer's offer, which the server range-checks
- * against the variant's minimum and normal price.
+ * against the variant's minimum and normal price. No account is needed.
  */
-export function checkout(items: CartItem[], delivery: DeliveryDetails): Promise<CheckoutResult> {
+export function checkout(
+  items: CartItem[],
+  email: string,
+  delivery: DeliveryDetails,
+): Promise<CheckoutResult> {
   return apiFetch<{ data: CheckoutResult }>("/checkout", {
     method: "POST",
     body: {
+      email,
       items: items.map((i) => ({
         variantId: i.variantId,
         quantity: i.quantity,

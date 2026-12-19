@@ -26,10 +26,13 @@ class CheckoutService
         private readonly NameYourPriceWindow $nameYourPriceWindow,
     ) {}
 
-    /** @return array{order: Order, authorizationUrl: string, accessCode: string} */
-    public function checkout(User $user, array $items, array $delivery): array
+    /**
+     * @param  ?User  $user  Null for a guest.
+     * @return array{order: Order, orderKey: string, authorizationUrl: string, accessCode: string}
+     */
+    public function checkout(?User $user, string $email, array $items, array $delivery): array
     {
-        return DB::transaction(function () use ($user, $items, $delivery) {
+        return DB::transaction(function () use ($user, $email, $items, $delivery) {
             $variantIds = array_column($items, 'variantId');
 
             $variants = ProductVariant::query()
@@ -79,9 +82,14 @@ class CheckoutService
             $deliveryFee = config('checkout.delivery_fee_pesewas');
             $total = $subtotal + $deliveryFee;
 
+            // Lets the buyer, and nobody else, open this order without an account.
+            $orderKey = Str::random(40);
+
             $order = Order::create([
                 'order_number' => $this->generateOrderNumber(),
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
+                'customer_email' => $email,
+                'access_key_hash' => hash('sha256', $orderKey),
                 'status' => OrderStatus::Pending,
                 'subtotal_pesewas' => $subtotal,
                 'delivery_fee_pesewas' => $deliveryFee,
@@ -119,10 +127,10 @@ class CheckoutService
             // or rejects the request, the whole checkout rolls back rather
             // than leaving an orphaned pending order.
             $callbackUrl = rtrim(config('checkout.frontend_url'), '/')
-                .'/checkout/callback?orderNumber='.urlencode($order->order_number);
+                .'/checkout/callback?orderNumber='.urlencode($order->order_number).'&key='.$orderKey;
 
             $init = $this->paystackService->initializeTransaction(
-                email: $user->email,
+                email: $email,
                 amountPesewas: $total,
                 reference: $reference,
                 callbackUrl: $callbackUrl,
@@ -130,6 +138,7 @@ class CheckoutService
 
             return [
                 'order' => $order->load('items', 'payment'),
+                'orderKey' => $orderKey,
                 'authorizationUrl' => $init['authorizationUrl'],
                 'accessCode' => $init['accessCode'],
             ];

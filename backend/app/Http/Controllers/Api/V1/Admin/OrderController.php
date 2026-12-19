@@ -17,7 +17,7 @@ class OrderController extends Controller
     {
         $perPage = min((int) $request->integer('perPage', 20), 100);
 
-        $query = Order::query()->with('items.variant.product')->latest();
+        $query = Order::query()->with(['items.variant.product', 'user'])->latest();
 
         if ($status = $request->string('status')->toString()) {
             $query->where('status', $status);
@@ -48,6 +48,6 @@ class OrderController extends Controller
 
         $order->update(['status' => $next]);
 
-        return response()->json(['data' => new OrderResource($order->load('items.variant.product'))]);
+        return response()->json(['data' => new OrderResource($order->load(['items.variant.product', 'user']))]);
     }
 }

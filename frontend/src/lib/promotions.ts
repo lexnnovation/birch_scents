@@ -104,6 +104,16 @@ export function formatWeekdayDayMonth(iso: string): string {
   return `${weekday} ${day} ${month}`;
 }
 
+/** "6am", "6:30pm" or "midnight", on Accra time (UTC all year). */
+export function formatTime(iso: string): string {
+  const date = new Date(iso);
+  const hour = date.getUTCHours();
+  const minute = date.getUTCMinutes();
+  if (hour === 0 && minute === 0) return "midnight";
+  const minutes = minute === 0 ? "" : `:${String(minute).padStart(2, "0")}`;
+  return `${hour % 12 || 12}${minutes}${hour < 12 ? "am" : "pm"}`;
+}
+
 /** "20th–27th December", or "30th December – 2nd January" across months. */
 export function formatWindowRange(w: PromotionWindow): string {
   const start = accraParts(w.startsAt);

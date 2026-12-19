@@ -47,12 +47,19 @@ Route::middleware('throttle:300,1')->group(function () {
 Route::post('promotions/name-your-price/offers', [PromotionController::class, 'offer'])
     ->middleware('throttle:offers');
 
+// Checkout is open to guests; a signed-in shopper's order joins their account.
+Route::post('checkout', [CheckoutController::class, 'store'])
+    ->middleware(['auth.supabase.optional', 'throttle:checkout']);
+
+// One order, for whoever holds its secret key (sent as X-Order-Key).
+Route::get('orders/{orderNumber}/confirmation', [OrderController::class, 'confirmation'])
+    ->middleware('throttle:300,1');
+
 // Customer routes — own data only. Throttled per user (limiters defined in
-// AppServiceProvider); checkout is tighter still.
+// AppServiceProvider).
 Route::middleware(['auth.supabase', 'throttle:customer'])->group(function () {
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{orderNumber}', [OrderController::class, 'show']);
-    Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::get('me', [ProfileController::class, 'show']);
     Route::patch('me', [ProfileController::class, 'update']);
 });

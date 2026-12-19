@@ -4,6 +4,7 @@ import { getNameYourPriceWindow, getProducts } from "@/lib/api";
 import {
   endsInLabel,
   formatDayMonth,
+  formatTime,
   formatWeekdayDayMonth,
   formatWindowRange,
   windowStatus,
@@ -99,8 +100,8 @@ export default async function NameYourPricePage({ searchParams }: Props) {
           className="border-brand/40 bg-brand/10 mb-10 rounded-2xl border px-5 py-4 text-sm"
         >
           <strong className="font-semibold">A preview.</strong> The Name Your Price Sales Promo
-          opens on {formatWeekdayDayMonth(window.startsAt)} at midnight and runs until{" "}
-          {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your scents now.
+          opens on {formatWeekdayDayMonth(window.startsAt)} at {formatTime(window.startsAt)} and
+          runs until {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your scents now.
         </p>
       )}
 

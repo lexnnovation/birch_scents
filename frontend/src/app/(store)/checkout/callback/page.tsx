@@ -34,17 +34,18 @@ export default function CheckoutCallbackPage() {
 function CheckoutCallbackContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get("orderNumber");
+  const orderKey = searchParams.get("key");
 
   if (!orderNumber) {
     return <NotFoundView />;
   }
 
-  return <PollingView orderNumber={orderNumber} />;
+  return <PollingView orderNumber={orderNumber} orderKey={orderKey} />;
 }
 
 type PollStatus = "polling" | "timeout" | "not-found";
 
-function PollingView({ orderNumber }: { orderNumber: string }) {
+function PollingView({ orderNumber, orderKey }: { orderNumber: string; orderKey: string | null }) {
   const router = useRouter();
   const clearCart = useCart((s) => s.clear);
   const [status, setStatus] = useState<PollStatus>("polling");
@@ -54,24 +55,21 @@ function PollingView({ orderNumber }: { orderNumber: string }) {
     let cancelled = false;
 
     async function poll() {
-      let order;
-      try {
-        order = await getOrderByNumber(orderNumber);
-      } catch {
-        if (!cancelled) setStatus("not-found");
-        return;
-      }
+      // A dropped connection just counts as another attempt: the shopper has
+      // probably paid, so one blip must not tell them the order is missing.
+      const order = await getOrderByNumber(orderNumber, orderKey).catch(() => undefined);
 
       if (cancelled) return;
 
-      if (!order) {
+      if (order === null) {
         setStatus("not-found");
         return;
       }
 
-      if (order.status !== "pending") {
+      if (order && order.status !== "pending") {
         clearCart();
-        router.replace(`/orders/confirmation/${orderNumber}`);
+        const query = orderKey ? `?${new URLSearchParams({ key: orderKey })}` : "";
+        router.replace(`/orders/confirmation/${orderNumber}${query}`);
         return;
       }
 
@@ -89,21 +87,21 @@ function PollingView({ orderNumber }: { orderNumber: string }) {
     return () => {
       cancelled = true;
     };
-  }, [orderNumber, clearCart, router]);
+  }, [orderNumber, orderKey, clearCart, router]);
 
-  if (status === "not-found") return <NotFoundView />;
+  if (status === "not-found") return <NotFoundView orderNumber={orderNumber} />;
 
   if (status === "timeout") {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <h1 className="text-2xl font-extrabold">Still confirming your payment</h1>
         <p className="text-muted-foreground mt-3">
-          This is taking longer than usual. Your order will update automatically once it&rsquo;s
-          confirmed. Check My Orders in a few minutes.
+          This is taking longer than usual. If you have paid, your order is safe. Your order number
+          is <span className="text-foreground font-semibold">{orderNumber}</span>.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Button asChild variant="brand" size="pill">
-            <Link href="/orders">My orders</Link>
+          <Button variant="brand" size="pill" onClick={() => window.location.reload()}>
+            Check again
           </Button>
           <Button asChild variant="outline" size="pill">
             <Link href="/shop">Continue shopping</Link>
@@ -122,16 +120,17 @@ function PollingView({ orderNumber }: { orderNumber: string }) {
   );
 }
 
-function NotFoundView() {
+function NotFoundView({ orderNumber }: { orderNumber?: string }) {
   return (
     <div className="mx-auto max-w-lg px-4 py-20 text-center">
       <h1 className="text-2xl font-extrabold">We couldn&rsquo;t find that order</h1>
       <p className="text-muted-foreground mt-3">
-        If you completed payment, check your order history. It can take a moment to appear.
+        If you completed payment, wait a moment and check again.
+        {orderNumber && ` Your order number is ${orderNumber}.`}
       </p>
       <div className="mt-6 flex justify-center gap-3">
-        <Button asChild variant="brand" size="pill">
-          <Link href="/orders">My orders</Link>
+        <Button variant="brand" size="pill" onClick={() => window.location.reload()}>
+          Check again
         </Button>
         <Button asChild variant="outline" size="pill">
           <Link href="/shop">Continue shopping</Link>

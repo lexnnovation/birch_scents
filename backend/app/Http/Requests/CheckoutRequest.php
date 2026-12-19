@@ -8,13 +8,16 @@ class CheckoutRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Authentication is enforced by the auth.supabase route middleware.
+        // Guests may check out too.
         return true;
     }
 
     public function rules(): array
     {
         return [
+            // Paystack needs an email for every payment. A signed-in shopper's
+            // account email is the fallback.
+            'email' => [$this->user() ? 'nullable' : 'required', 'email', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.variantId' => ['required', 'string', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],

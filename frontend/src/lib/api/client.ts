@@ -27,6 +27,7 @@ export interface RequestOptions {
   body?: unknown;
   /** Query params appended to the URL. */
   params?: Record<string, string | number | boolean | undefined>;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
   /**
    * Seconds before Next's fetch cache revalidates. Omit for authenticated,
@@ -47,7 +48,7 @@ function buildUrl(path: string, params?: RequestOptions["params"]): string {
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, params, signal, revalidate } = options;
+  const { method = "GET", body, params, headers, signal, revalidate } = options;
   const token = await getAccessToken();
 
   let response: Response;
@@ -59,6 +60,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
         Accept: "application/json",
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
       },
       body: body ? JSON.stringify(body) : undefined,
       ...(revalidate === undefined ? { cache: "no-store" } : { next: { revalidate } }),

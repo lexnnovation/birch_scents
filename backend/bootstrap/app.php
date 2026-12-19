@@ -3,6 +3,7 @@
 use App\Exceptions\CheckoutFailedException;
 use App\Exceptions\PaystackException;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\IdentifySupabaseUser;
 use App\Http\Middleware\VerifySupabaseJwt;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'auth.supabase' => VerifySupabaseJwt::class,
+            'auth.supabase.optional' => IdentifySupabaseUser::class,
             'admin' => EnsureAdmin::class,
         ]);
 
@@ -38,6 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(
             before: ThrottleRequests::class,
             prepend: VerifySupabaseJwt::class,
+        );
+        $middleware->prependToPriorityList(
+            before: ThrottleRequests::class,
+            prepend: IdentifySupabaseUser::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
