@@ -15,9 +15,10 @@ class PromotionController extends Controller
     public function nameYourPrice(NameYourPriceWindow $window): JsonResponse
     {
         return response()->json(['data' => [
+            'isOn' => $window->isOn(),
             'startsAt' => $window->startsAt()->toIso8601ZuluString(),
             'endsAt' => $window->endsAt()->toIso8601ZuluString(),
-        ]])->header('Cache-Control', 'public, max-age=60, s-maxage=300');
+        ]])->header('Cache-Control', 'public, max-age=60, s-maxage=60');
     }
 
     /**

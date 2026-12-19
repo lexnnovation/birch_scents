@@ -67,7 +67,7 @@ export const PROMOTIONS: Promotion[] = [
 
 /* ----------------------------- Sale windows ----------------------------- */
 
-export type WindowStatus = "upcoming" | "live" | "ended";
+export type WindowStatus = "upcoming" | "live" | "paused" | "ended";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Promotions run on Accra time, which is GMT all year: UTC calendar days are
@@ -87,9 +87,17 @@ function accraParts(iso: string) {
   return { weekday: part("weekday"), day: ordinal(Number(part("day"))), month: part("month") };
 }
 
+/**
+ * The switch decides when a promotion is live, not the start date. While off it
+ * is "upcoming" through its advertised opening day, and "paused" after that.
+ */
 export function windowStatus(w: PromotionWindow, now = Date.now()): WindowStatus {
-  if (now < Date.parse(w.startsAt)) return "upcoming";
-  return now <= Date.parse(w.endsAt) ? "live" : "ended";
+  if (now > Date.parse(w.endsAt)) return "ended";
+  if (w.isOn) return "live";
+  // Accra is on UTC all year, so UTC days are Accra days.
+  return Math.floor(now / DAY_MS) <= Math.floor(Date.parse(w.startsAt) / DAY_MS)
+    ? "upcoming"
+    : "paused";
 }
 
 /** "20th December" */
@@ -102,16 +110,6 @@ export function formatDayMonth(iso: string): string {
 export function formatWeekdayDayMonth(iso: string): string {
   const { weekday, day, month } = accraParts(iso);
   return `${weekday} ${day} ${month}`;
-}
-
-/** "6am", "6:30pm" or "midnight", on Accra time (UTC all year). */
-export function formatTime(iso: string): string {
-  const date = new Date(iso);
-  const hour = date.getUTCHours();
-  const minute = date.getUTCMinutes();
-  if (hour === 0 && minute === 0) return "midnight";
-  const minutes = minute === 0 ? "" : `:${String(minute).padStart(2, "0")}`;
-  return `${hour % 12 || 12}${minutes}${hour < 12 ? "am" : "pm"}`;
 }
 
 /** "20th–27th December", or "30th December – 2nd January" across months. */
@@ -144,7 +142,7 @@ export interface ActivePromotion {
 
 /**
  * Promotions to show, in the order listed above: each needs at least one
- * active product, and a time-limited one must not have ended.
+ * active product, and a time-limited one must not be paused or ended.
  */
 export async function getActivePromotions(): Promise<ActivePromotion[]> {
   const results = await Promise.all(
@@ -165,6 +163,7 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
       }
 
       switch (windowStatus(window)) {
+        case "paused":
         case "ended":
           return null;
         case "upcoming":

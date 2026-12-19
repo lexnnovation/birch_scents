@@ -70,7 +70,7 @@ export function NameYourPricePicker({
   groups: OfferGroup[];
   initialType?: string;
   initialScent?: string;
-  /** Before the sale opens: everything works except buying, and the button says this. */
+  /** While the sale is closed: everything works except buying, and the button says this. */
   opensLabel?: string;
 }) {
   const startGroup = groups.find((g) => g.key === initialType) ?? groups[0];
@@ -453,7 +453,7 @@ function OfferForm({
               placeholder="Enter your offer"
               inputMode="decimal"
               autoComplete="off"
-              disabled={soldOut}
+              disabled={soldOut || opensLabel !== undefined}
               readOnly={checking}
               aria-invalid={reply?.tone === "error"}
               aria-describedby={`${id}-reply`}

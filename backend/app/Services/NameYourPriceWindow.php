@@ -5,12 +5,18 @@ namespace App\Services;
 use Carbon\CarbonImmutable;
 
 /**
- * When the Name Your Price promo is open (config/promotions.php). Checkout
- * refuses customer-chosen prices outside this window; the storefront reads it
- * to show "starts" / "ends" messaging.
+ * Whether the Name Your Price promo is open (config/promotions.php): switched on
+ * by hand, until its end date. Checkout refuses customer-chosen prices while it
+ * is closed; the storefront reads it to show "opens" / "ends" messaging.
  */
 class NameYourPriceWindow
 {
+    public function isOn(): bool
+    {
+        return config('promotions.name_your_price.on');
+    }
+
+    /** The advertised opening. It does not open the sale: isOn() does. */
     public function startsAt(): CarbonImmutable
     {
         return $this->parse('starts_at');
@@ -25,7 +31,7 @@ class NameYourPriceWindow
     {
         $now ??= CarbonImmutable::now();
 
-        return $now->betweenIncluded($this->startsAt(), $this->endsAt());
+        return $this->isOn() && $now->lessThanOrEqualTo($this->endsAt());
     }
 
     private function parse(string $key): CarbonImmutable

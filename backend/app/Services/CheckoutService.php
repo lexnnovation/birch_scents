@@ -167,10 +167,7 @@ class CheckoutService
         $name = "{$variant->product->name} ({$variant->label})";
 
         if (! $this->nameYourPriceWindow->isOpen()) {
-            $from = $this->nameYourPriceWindow->startsAt()->setTimezone('Africa/Accra')->format('jS F');
-            $to = $this->nameYourPriceWindow->endsAt()->setTimezone('Africa/Accra')->format('jS F');
-
-            throw new CheckoutFailedException("The Name Your Price Sales Promo runs from {$from} to {$to}, so {$name} can't be bought at a price you choose right now. Please remove it from your cart.");
+            throw new CheckoutFailedException("The Name Your Price Sales Promo is not open right now, so {$name} can't be bought at a price you choose. Please remove it from your cart.");
         }
 
         if (! $variant->isNameYourPrice()) {

@@ -60,8 +60,12 @@ export interface Product {
   variants: ProductVariant[];
 }
 
-/** When a time-limited promotion runs. ISO 8601 UTC; the end is inclusive. */
+/**
+ * When a time-limited promotion runs. ISO 8601 UTC; the end is inclusive. It is
+ * open only while `isOn`; `startsAt` is the advertised date.
+ */
 export interface PromotionWindow {
+  isOn: boolean;
   startsAt: string;
   endsAt: string;
 }

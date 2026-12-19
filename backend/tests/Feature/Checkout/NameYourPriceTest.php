@@ -8,8 +8,11 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
-// Every test runs mid-sale (Accra is GMT) unless it travels elsewhere itself.
-beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-12-22 12:00:00', 'UTC')));
+// Every test runs mid-sale (Accra is GMT), switched on, unless it says otherwise.
+beforeEach(function () {
+    config(['promotions.name_your_price.on' => true]);
+    $this->travelTo(CarbonImmutable::parse('2026-12-22 12:00:00', 'UTC'));
+});
 
 /** A Name Your Price variant: shop price GH₵ 245, minimum offer GH₵ 150. */
 function nypVariant(array $overrides = []): ProductVariant
@@ -231,22 +234,23 @@ it('only accepts a "was" price above the price, on create and on update', functi
     ])->assertStatus(422)->assertJsonValidationErrors(['compareAtPesewas']);
 });
 
-it('refuses customer-chosen prices before and after the sale window', function (string $moment) {
+it('refuses customer-chosen prices while switched off or after the sale ends', function (bool $on, string $moment) {
+    config(['promotions.name_your_price.on' => $on]);
     fakePaystackInitialize();
     $variant = nypVariant();
     $this->travelTo(CarbonImmutable::parse($moment, 'UTC'));
 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => 18000],
-    ])->assertStatus(409)->assertJsonFragment(['message' => "The Name Your Price Sales Promo runs from 20th December to 27th December, so {$variant->product->name} ({$variant->label}) can't be bought at a price you choose right now. Please remove it from your cart."]);
+    ])->assertStatus(409)->assertJsonFragment(['message' => "The Name Your Price Sales Promo is not open right now, so {$variant->product->name} ({$variant->label}) can't be bought at a price you choose. Please remove it from your cart."]);
 
     $this->assertDatabaseCount('orders', 0);
 })->with([
-    'a second before it opens' => '2026-12-20 05:59:59',
-    'a second after it closes' => '2026-12-28 00:00:00',
+    'off, mid-sale' => [false, '2026-12-22 12:00:00'],
+    'on, a second after it ends' => [true, '2026-12-28 00:00:00'],
 ]);
 
-it('accepts customer-chosen prices at the first and last second of the window', function (string $moment) {
+it('accepts customer-chosen prices from being switched on, even early, to the last second', function (string $moment) {
     fakePaystackInitialize();
     $variant = nypVariant();
     $this->travelTo(CarbonImmutable::parse($moment, 'UTC'));
@@ -254,7 +258,7 @@ it('accepts customer-chosen prices at the first and last second of the window', 
     nypCheckout($this, [
         ['variantId' => (string) $variant->id, 'quantity' => 1, 'offerPesewas' => 18000],
     ])->assertCreated();
-})->with(['2026-12-20 06:00:00', '2026-12-27 23:59:59']);
+})->with(['2026-12-20 05:45:00', '2026-12-27 23:59:59']);
 
 it('still sells at the shop price outside the window', function () {
     fakePaystackInitialize();
@@ -265,14 +269,21 @@ it('still sells at the shop price outside the window', function () {
     $this->assertDatabaseHas('order_items', ['unit_price_pesewas' => 24500, 'is_name_your_price' => false]);
 });
 
-it('publishes the sale window in UTC', function () {
+it('is off unless it is switched on', function () {
+    expect((require config_path('promotions.php'))['name_your_price']['on'])->toBeFalse();
+});
+
+it('publishes the switch and the sale dates in UTC', function (bool $on) {
+    config(['promotions.name_your_price.on' => $on]);
+
     $this->getJson('/api/v1/promotions/name-your-price')
         ->assertOk()
         ->assertExactJson(['data' => [
+            'isOn' => $on,
             'startsAt' => '2026-12-20T06:00:00Z',
             'endsAt' => '2026-12-27T23:59:59Z',
         ]]);
-});
+})->with([true, false]);
 
 function nypOffer($test, ProductVariant $variant, int $offer)
 {
@@ -318,7 +329,7 @@ it('answers no offers outside the sale or for products not on the promo', functi
     nypOffer($this, nypVariant(['is_active' => false]), 20000)->assertStatus(409);
 
     $variant = nypVariant();
-    $this->travelTo(CarbonImmutable::parse('2026-12-19 23:59:59', 'UTC'));
+    config(['promotions.name_your_price.on' => false]);
     nypOffer($this, $variant, 20000)->assertStatus(409);
 });
 
