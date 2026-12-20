@@ -1,18 +1,23 @@
-import { Smartphone } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const tile =
-  "flex h-8 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-white px-2.5";
+  "flex h-8 items-center justify-center rounded-md border border-black/10 bg-white px-1.5";
+
+const MOBILE_MONEY = [
+  { src: "/payments/mtn-momo.png", alt: "MTN MoMo", width: 59, height: 24 },
+  { src: "/payments/telecel-cash.png", alt: "Telecel Cash", width: 43, height: 24 },
+  { src: "/payments/at-money.png", alt: "AT Money (AirtelTigo)", width: 19, height: 24 },
+];
 
 /**
- * The ways to pay, all of them through Paystack. Visa and Mastercard keep their
- * own brand colours on white, as their logo rules ask, so those are the one
- * exception to using design tokens.
+ * The ways to pay, all of them through Paystack. The logos keep their own brand
+ * colours, so they are the one exception to using design tokens.
  */
 export function PaymentMethods({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <ul className="flex flex-wrap items-center gap-2" aria-label="Ways to pay">
+      <ul className="flex flex-wrap items-center gap-1" aria-label="Ways to pay">
         <li className={tile}>
           <svg viewBox="0 7.5 24 9" role="img" aria-label="Visa" className="h-3.5 w-auto">
             <path
@@ -28,10 +33,11 @@ export function PaymentMethods({ className }: { className?: string }) {
             <path fill="#FF5F00" d="M19 2.25a12 12 0 0 1 0 19.5 12 12 0 0 1 0-19.5Z" />
           </svg>
         </li>
-        <li className={cn(tile, "text-xs font-semibold text-neutral-900")}>
-          <Smartphone className="size-3.5" aria-hidden="true" />
-          Mobile Money
-        </li>
+        {MOBILE_MONEY.map((logo) => (
+          <li key={logo.src} className={tile}>
+            <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} />
+          </li>
+        ))}
       </ul>
       <p className="text-muted-foreground text-xs">Secure payment with Paystack</p>
     </div>
