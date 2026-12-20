@@ -30,7 +30,7 @@ export function MobileTabBar() {
       ))}
       {WHATSAPP_URL && (
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={tabClass}>
-          <WhatsAppIcon className="size-[18px]" />
+          <WhatsAppIcon className="text-whatsapp size-[18px]" />
           WhatsApp
         </a>
       )}

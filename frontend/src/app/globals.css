@@ -20,6 +20,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-brand: var(--brand);
+  --color-whatsapp: #25d366; /* WhatsApp's own green, its icon only */
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
