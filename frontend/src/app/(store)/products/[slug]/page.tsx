@@ -7,6 +7,8 @@ import { ComboSelectionProvider } from "@/components/product/ComboSelection";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { BuyPanel } from "@/components/product/BuyPanel";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { productJsonLd, productSearchName } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -22,11 +24,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // fall back to the generic site-wide card. Relative image paths resolve
   // against metadataBase in the root layout.
   const image = product.imageUrl ?? product.gallery[0];
-  const shareTitle = `${product.name} · Birchscents`;
+  const name = productSearchName(product);
+  const shareTitle = `${name} · Birchscents`;
   const images = image ? [{ url: image, alt: product.name }] : undefined;
   return {
-    title: product.name,
-    description: product.description,
+    title: name,
+    description: `${product.description} Delivered across Ghana.`,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
       type: "website",
@@ -56,6 +59,7 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-310 px-4 py-10 md:px-8">
+      <JsonLd data={productJsonLd(product)} />
       <ComboSelectionProvider key={product.slug} pieces={comboPieces}>
         <div className="grid gap-10 md:grid-cols-2">
           {comboPieces ? <ComboGallery product={product} /> : <ProductGallery product={product} />}

@@ -9,11 +9,16 @@ import { CategoryShowcase } from "@/components/marketing/CategoryShowcase";
 import { SignatureScent } from "@/components/marketing/SignatureScent";
 import { FeaturedProducts } from "@/components/marketing/FeaturedProducts";
 import { ForBusiness } from "@/components/marketing/ForBusiness";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { storeJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
 
 // Product/category data changes live (admin edits, stock changes) — never
 // let Next cache/bake a snapshot into static HTML. Also what makes the
 // category showcase's random pick below reroll on every page load.
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Pulled out of the component body (rather than inlined in the render path)
 // so Math.random() isn't flagged as an impure call inside a component.
@@ -50,6 +55,12 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={storeJsonLd()} />
+      {/* The banner rotates, so the page's main heading stays fixed here. */}
+      <h1 className="sr-only">
+        Birchscents: luxury reed diffusers, room sprays and fragrance oils, made in Accra and
+        delivered across Ghana
+      </h1>
       <Hero promotions={promotions} />
       <TrustBar />
       <HomeOffers promotions={promotions} />

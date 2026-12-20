@@ -6,9 +6,10 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 import { Pagination, STORE_PAGE_SIZE, parsePage } from "@/components/product/Pagination";
 
 export const metadata: Metadata = {
-  title: "Shop all fragrances",
+  title: "Shop home fragrance in Ghana",
   description:
-    "Browse Birchscents reed diffusers, room sprays, fragrance oils and humidifiers. Long-lasting scent for every room.",
+    "Shop Birchscents reed diffusers, room and fabric sprays and fragrance oils. Long-lasting home fragrance, made in Accra and delivered across Ghana.",
+  alternates: { canonical: "/shop" },
 };
 
 // Product/category data changes live (admin edits, stock changes) — never

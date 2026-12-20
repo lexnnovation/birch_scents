@@ -3,7 +3,7 @@
  * (024 123 4567 becomes "233241234567"). While it is empty, no WhatsApp link
  * shows anywhere on the site.
  */
-const WHATSAPP_NUMBER = "233244837799";
+export const WHATSAPP_NUMBER = "233244837799";
 
 const GREETING = "Hello Birchscents, I have a question.";
 

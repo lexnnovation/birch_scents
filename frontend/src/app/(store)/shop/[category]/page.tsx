@@ -18,7 +18,11 @@ export async function generateMetadata({ params }: Pick<Params, "params">): Prom
   const { category } = await params;
   const cat = await getCategoryBySlug(category);
   if (!cat) return { title: "Not found" };
-  return { title: cat.name, description: cat.description };
+  return {
+    title: `${cat.name} in Ghana`,
+    description: `${cat.description} Delivered across Ghana by Birchscents.`,
+    alternates: { canonical: `/shop/${cat.slug}` },
+  };
 }
 
 export default async function CategoryPage({ params, searchParams }: Params) {
