@@ -13,6 +13,8 @@ interface HeroSlide {
   imageMobile: string;
   eyebrow: string;
   headline: string;
+  /** One supporting line under the headline, shown from tablet width up. */
+  subline: string;
   ctaLabel: string;
   ctaHref: string;
 }
@@ -23,6 +25,8 @@ const SLIDES: HeroSlide[] = [
     imageMobile: "/hero/3-mobile.webp",
     eyebrow: "Reed Diffusers",
     headline: "All-Day Fragrance, No Flame Needed",
+    subline:
+      "Slow, steady fragrance that fills a room without a flame. Our most-loved way to scent a home.",
     ctaLabel: "Shop Reed Diffusers",
     ctaHref: "/shop/reed-diffusers",
   },
@@ -31,6 +35,8 @@ const SLIDES: HeroSlide[] = [
     imageMobile: "/hero/2-mobile.webp",
     eyebrow: "Signature · Snow Melon",
     headline: "Inhale and Feel the Difference",
+    subline:
+      "Our flagship scent: crisp, sweet and refreshing, it brightens any room the moment you walk in.",
     ctaLabel: "Shop Snow Melon",
     ctaHref: "/products/snow-melon",
   },
@@ -39,6 +45,8 @@ const SLIDES: HeroSlide[] = [
     imageMobile: "/hero/1-mobile.webp",
     eyebrow: "Made in Accra",
     headline: "Find Your Signature Scent",
+    subline:
+      "Reed diffusers, room sprays and fragrance oils, made in Accra and delivered across Ghana.",
     ctaLabel: "Shop All Fragrances",
     ctaHref: "/shop",
   },
@@ -140,7 +148,10 @@ export function Hero() {
             <h2 className="mt-4 max-w-[16ch] text-4xl leading-[1.05] font-extrabold text-balance md:text-7xl">
               {slide.headline}
             </h2>
-            <div className="pointer-events-auto mt-4">
+            <p className="mt-5 hidden max-w-md text-lg leading-relaxed text-white/85 md:block">
+              {slide.subline}
+            </p>
+            <div className="pointer-events-auto mt-4 md:mt-8">
               <Button
                 asChild
                 variant="brand"
