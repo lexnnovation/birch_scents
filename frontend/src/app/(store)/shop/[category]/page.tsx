@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCategoryBySlug, getProducts } from "@/lib/api";
 import { PROMOTION_CATEGORIES } from "@/lib/promotions";
 import { CategorySizeToggle } from "@/components/product/CategorySizeToggle";
@@ -25,7 +25,7 @@ export default async function CategoryPage({ params, searchParams }: Params) {
   const { category } = await params;
   // A promotion category has its own page under /promotions.
   const promotionHref = PROMOTION_CATEGORIES[category];
-  if (promotionHref) permanentRedirect(promotionHref);
+  if (promotionHref) redirect(promotionHref);
   const { size, page } = await searchParams;
   const [cat, products] = await Promise.all([
     getCategoryBySlug(category),

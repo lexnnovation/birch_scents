@@ -36,7 +36,7 @@ export interface Promotion {
  * of the /shop grid, its category chips and the homepage category tiles.
  */
 export const PROMOTION_CATEGORIES: Record<string, string> = {
-  "birch-combos": "/promotions/birch-combos",
+  "birch-combos": "/promotions/birch-trio",
 };
 export const PROMOTION_CATEGORY_SLUGS = Object.keys(PROMOTION_CATEGORIES);
 
@@ -57,7 +57,7 @@ export const PROMOTIONS: Promotion[] = [
     eyebrow: "For the season",
     title: "Birch Trio Combo",
     description: "Our best-loved pieces in one set, at a special price for the holidays.",
-    href: "/promotions/birch-combos",
+    href: "/promotions/birch-trio",
     announcement: (products) =>
       `Birch Trio Combo: our best-loved pieces in one set, ${priceLabel(products)}`,
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
-import { PROMOTION_CATEGORIES } from "@/lib/promotions";
+import { PROMOTION_CATEGORY_SLUGS } from "@/lib/promotions";
 
 // Same reasoning as the catalog pages (see their `dynamic` exports): product
 // and category data changes live, and the Docker build has no route to the
@@ -21,12 +21,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/promotions/name-your-price`, changeFrequency: "weekly", priority: 0.7 },
   ];
 
-  // A promotion category is listed at its /promotions page, not under /shop.
-  const categoryEntries: MetadataRoute.Sitemap = categories.map((c) => ({
-    url: `${SITE_URL}${PROMOTION_CATEGORIES[c.slug] ?? `/shop/${c.slug}`}`,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
+  // A promotion category has no /shop page; its products are listed below.
+  const categoryEntries: MetadataRoute.Sitemap = categories
+    .filter((c) => !PROMOTION_CATEGORY_SLUGS.includes(c.slug))
+    .map((c) => ({
+      url: `${SITE_URL}/shop/${c.slug}`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
 
   const productEntries: MetadataRoute.Sitemap = products.map((p) => ({
     url: `${SITE_URL}/products/${p.slug}`,

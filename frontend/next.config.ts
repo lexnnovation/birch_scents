@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
   // this — add a third here if another one shows up.
   allowedDevOrigins: ["192.168.0.129", "192.168.0.171"],
   poweredByHeader: false,
+  // /promotions/birch-trio is the Birch Trio's own product page, so the
+  // promotion opens straight on its scent menus.
+  async rewrites() {
+    return [{ source: "/promotions/birch-trio", destination: "/products/birch-trio" }];
+  },
+  // Temporary, so a page listing several combos can come back later.
+  async redirects() {
+    return ["/promotions/trio", "/promotions/birch-combos"].map((source) => ({
+      source,
+      destination: "/promotions/birch-trio",
+      permanent: false,
+    }));
+  },
   // Baseline security headers. No CSP yet: Paystack's redirect and the
   // Supabase/Google auth flows would each need allow-listing, so it's
   // deferred rather than risked at launch.
