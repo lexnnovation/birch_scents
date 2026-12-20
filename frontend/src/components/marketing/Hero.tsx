@@ -19,6 +19,14 @@ interface HeroSlide {
 
 const SLIDES: HeroSlide[] = [
   {
+    imageDesktop: "/hero/3-desktop.webp",
+    imageMobile: "/hero/3-mobile.webp",
+    eyebrow: "Reed Diffusers",
+    headline: "All-Day Fragrance, No Flame Needed",
+    ctaLabel: "Shop Reed Diffusers",
+    ctaHref: "/shop/reed-diffusers",
+  },
+  {
     imageDesktop: "/hero/2-desktop.webp",
     imageMobile: "/hero/2-mobile.webp",
     eyebrow: "Signature · Snow Melon",
@@ -33,14 +41,6 @@ const SLIDES: HeroSlide[] = [
     headline: "Find Your Signature Scent",
     ctaLabel: "Shop All Fragrances",
     ctaHref: "/shop",
-  },
-  {
-    imageDesktop: "/hero/3-desktop.webp",
-    imageMobile: "/hero/3-mobile.webp",
-    eyebrow: "Reed Diffusers",
-    headline: "All-Day Fragrance, No Flame Needed",
-    ctaLabel: "Shop Reed Diffusers",
-    ctaHref: "/shop/reed-diffusers",
   },
 ];
 
