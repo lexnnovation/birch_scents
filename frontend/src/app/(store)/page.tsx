@@ -61,7 +61,7 @@ export default async function HomePage() {
         Birchscents: luxury reed diffusers, room sprays and fragrance oils, made in Accra and
         delivered across Ghana
       </h1>
-      <Hero promotions={promotions} />
+      <Hero />
       <TrustBar />
       <HomeOffers promotions={promotions} />
       <CategoryShowcase items={showcaseItems} />

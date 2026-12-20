@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import type { PromotionTeaser } from "@/lib/promotions";
 import { cn } from "@/lib/utils";
 import { fadeUp, revealTransition } from "@/lib/motion";
 
@@ -18,18 +17,18 @@ interface HeroSlide {
   ctaHref: string;
 }
 
-const BRAND_SLIDES: HeroSlide[] = [
+const SLIDES: HeroSlide[] = [
   {
-    imageDesktop: "/hero/1-desktop.webp",
-    imageMobile: "/hero/1-mobile.webp",
+    imageDesktop: "/hero/2-desktop.webp",
+    imageMobile: "/hero/2-mobile.webp",
     eyebrow: "Signature · Snow Melon",
     headline: "Inhale and Feel the Difference",
     ctaLabel: "Shop Snow Melon",
     ctaHref: "/products/snow-melon",
   },
   {
-    imageDesktop: "/hero/2-desktop.webp",
-    imageMobile: "/hero/2-mobile.webp",
+    imageDesktop: "/hero/1-desktop.webp",
+    imageMobile: "/hero/1-mobile.webp",
     eyebrow: "Made in Accra",
     headline: "Find Your Signature Scent",
     ctaLabel: "Shop All Fragrances",
@@ -48,23 +47,7 @@ const BRAND_SLIDES: HeroSlide[] = [
 const AUTO_ADVANCE_MS = 6000;
 const SWIPE_THRESHOLD = 50;
 
-/** The running promotions come first, then the brand slides whose photo isn't already used. */
-function withPromotions(promotions: PromotionTeaser[]): HeroSlide[] {
-  const slides = promotions.map((p) => ({
-    imageDesktop: p.image.desktop,
-    imageMobile: p.image.mobile,
-    eyebrow: p.eyebrow,
-    headline: p.title,
-    ctaLabel: p.cta,
-    ctaHref: p.href,
-  }));
-  const used = new Set(slides.map((s) => s.imageDesktop));
-  return [...slides, ...BRAND_SLIDES.filter((s) => !used.has(s.imageDesktop))];
-}
-
-export function Hero({ promotions }: { promotions: PromotionTeaser[] }) {
-  const slides = withPromotions(promotions);
-  const slideCount = slides.length;
+export function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -73,25 +56,25 @@ export function Hero({ promotions }: { promotions: PromotionTeaser[] }) {
   useEffect(() => {
     if (reducedMotion || paused) return;
     timerRef.current = setInterval(() => {
-      setIndex((i) => (i + 1) % slideCount);
+      setIndex((i) => (i + 1) % SLIDES.length);
     }, AUTO_ADVANCE_MS);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [reducedMotion, paused, index, slideCount]);
+  }, [reducedMotion, paused, index]);
 
   function next() {
-    setIndex((i) => (i + 1) % slideCount);
+    setIndex((i) => (i + 1) % SLIDES.length);
   }
   function prev() {
-    setIndex((i) => (i - 1 + slideCount) % slideCount);
+    setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length);
   }
   function handleDragEnd(_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
     if (info.offset.x < -SWIPE_THRESHOLD) next();
     else if (info.offset.x > SWIPE_THRESHOLD) prev();
   }
 
-  const slide = slides[index];
+  const slide = SLIDES[index];
 
   return (
     <section
@@ -111,9 +94,9 @@ export function Hero({ promotions }: { promotions: PromotionTeaser[] }) {
         dragElastic={0.15}
         onDragEnd={handleDragEnd}
       >
-        {slides.map((s, i) => (
+        {SLIDES.map((s, i) => (
           <div
-            key={s.headline}
+            key={s.imageDesktop}
             className={cn(
               "absolute inset-0 transition-opacity ease-out",
               i === index ? "opacity-100" : "pointer-events-none opacity-0",
@@ -175,11 +158,11 @@ export function Hero({ promotions }: { promotions: PromotionTeaser[] }) {
           role="group"
           aria-label="Hero slides"
         >
-          {slides.map((s, i) => (
+          {SLIDES.map((s, i) => (
             <button
-              key={s.headline}
+              key={s.imageDesktop}
               type="button"
-              aria-label={`Go to slide ${i + 1} of ${slideCount}`}
+              aria-label={`Go to slide ${i + 1} of ${SLIDES.length}`}
               aria-current={i === index}
               onClick={() => setIndex(i)}
               className={cn(
