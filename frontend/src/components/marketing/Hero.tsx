@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import type { PromotionTeaser } from "@/lib/promotions";
 import { cn } from "@/lib/utils";
 import { fadeUp, revealTransition } from "@/lib/motion";
 
@@ -17,7 +18,7 @@ interface HeroSlide {
   ctaHref: string;
 }
 
-const SLIDES: HeroSlide[] = [
+const BRAND_SLIDES: HeroSlide[] = [
   {
     imageDesktop: "/hero/1-desktop.webp",
     imageMobile: "/hero/1-mobile.webp",
@@ -47,7 +48,23 @@ const SLIDES: HeroSlide[] = [
 const AUTO_ADVANCE_MS = 6000;
 const SWIPE_THRESHOLD = 50;
 
-export function Hero() {
+/** The running promotions come first, then the brand slides whose photo isn't already used. */
+function withPromotions(promotions: PromotionTeaser[]): HeroSlide[] {
+  const slides = promotions.map((p) => ({
+    imageDesktop: p.image.desktop,
+    imageMobile: p.image.mobile,
+    eyebrow: p.eyebrow,
+    headline: p.title,
+    ctaLabel: p.cta,
+    ctaHref: p.href,
+  }));
+  const used = new Set(slides.map((s) => s.imageDesktop));
+  return [...slides, ...BRAND_SLIDES.filter((s) => !used.has(s.imageDesktop))];
+}
+
+export function Hero({ promotions }: { promotions: PromotionTeaser[] }) {
+  const slides = withPromotions(promotions);
+  const slideCount = slides.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -56,25 +73,25 @@ export function Hero() {
   useEffect(() => {
     if (reducedMotion || paused) return;
     timerRef.current = setInterval(() => {
-      setIndex((i) => (i + 1) % SLIDES.length);
+      setIndex((i) => (i + 1) % slideCount);
     }, AUTO_ADVANCE_MS);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [reducedMotion, paused, index]);
+  }, [reducedMotion, paused, index, slideCount]);
 
   function next() {
-    setIndex((i) => (i + 1) % SLIDES.length);
+    setIndex((i) => (i + 1) % slideCount);
   }
   function prev() {
-    setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length);
+    setIndex((i) => (i - 1 + slideCount) % slideCount);
   }
   function handleDragEnd(_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
     if (info.offset.x < -SWIPE_THRESHOLD) next();
     else if (info.offset.x > SWIPE_THRESHOLD) prev();
   }
 
-  const slide = SLIDES[index];
+  const slide = slides[index];
 
   return (
     <section
@@ -94,9 +111,9 @@ export function Hero() {
         dragElastic={0.15}
         onDragEnd={handleDragEnd}
       >
-        {SLIDES.map((s, i) => (
+        {slides.map((s, i) => (
           <div
-            key={s.imageDesktop}
+            key={s.headline}
             className={cn(
               "absolute inset-0 transition-opacity ease-out",
               i === index ? "opacity-100" : "pointer-events-none opacity-0",
@@ -158,11 +175,11 @@ export function Hero() {
           role="group"
           aria-label="Hero slides"
         >
-          {SLIDES.map((s, i) => (
+          {slides.map((s, i) => (
             <button
-              key={s.imageDesktop}
+              key={s.headline}
               type="button"
-              aria-label={`Go to slide ${i + 1} of ${SLIDES.length}`}
+              aria-label={`Go to slide ${i + 1} of ${slideCount}`}
               aria-current={i === index}
               onClick={() => setIndex(i)}
               className={cn(

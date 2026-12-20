@@ -1,6 +1,8 @@
 import type { Product } from "@/types";
 import { getCategories, getFeaturedProducts, getProductBySlug, getProducts } from "@/lib/api";
-import { PROMOTION_CATEGORY_SLUGS } from "@/lib/promotions";
+import { getPromotionTeasers, PROMOTION_CATEGORY_SLUGS } from "@/lib/promotions";
+import { HomeOffers } from "@/components/promotions/HomeOffers";
+import { OffersPopup } from "@/components/promotions/OffersPopup";
 import { Hero } from "@/components/marketing/Hero";
 import { TrustBar } from "@/components/marketing/TrustBar";
 import { CategoryShowcase } from "@/components/marketing/CategoryShowcase";
@@ -22,11 +24,12 @@ function pickRandomInStockProduct(products: Product[]): Product | null {
 }
 
 export default async function HomePage() {
-  const [categories, featured, signatureScent, allProducts] = await Promise.all([
+  const [categories, featured, signatureScent, allProducts, promotions] = await Promise.all([
     getCategories(),
     getFeaturedProducts(4),
     getProductBySlug("snow-melon"),
     getProducts({ perPage: 100 }).then((r) => r.data),
+    getPromotionTeasers(),
   ]);
 
   // A different real product photo (with its hover pair) per category tile
@@ -47,12 +50,14 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero promotions={promotions} />
       <TrustBar />
+      <HomeOffers promotions={promotions} />
       <CategoryShowcase items={showcaseItems} />
       {signatureScent && <SignatureScent product={signatureScent} />}
       <FeaturedProducts products={featured} />
       <ForBusiness />
+      <OffersPopup promotions={promotions} />
     </>
   );
 }

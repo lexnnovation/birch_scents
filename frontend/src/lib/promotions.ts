@@ -1,6 +1,8 @@
+import { cache } from "react";
 import { getNameYourPriceWindow, getProducts, type GetProductsParams } from "@/lib/api";
 import { ordinal } from "@/lib/dates";
 import { discountPercent, formatPesewas } from "@/lib/money";
+import { getCategoryImage } from "@/lib/placeholder";
 import type { Product, PromotionWindow } from "@/types";
 
 /**
@@ -48,7 +50,7 @@ export const PROMOTIONS: Promotion[] = [
     description:
       "Pick a scent and tell us what you would like to pay. If we accept your offer, it is yours at that price.",
     href: "/promotions/name-your-price",
-    image: { desktop: "/hero/1-desktop.webp", mobile: "/hero/1-mobile.webp" },
+    image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { nameYourPrice: true },
     getWindow: getNameYourPriceWindow,
   },
@@ -60,7 +62,7 @@ export const PROMOTIONS: Promotion[] = [
     href: "/promotions/birch-trio",
     announcement: (products) =>
       `Birch Trio Combo: our best-loved pieces in one set, ${priceLabel(products)}`,
-    image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
+    image: { desktop: "/hero/1-desktop.webp", mobile: "/hero/1-mobile.webp" },
     query: { categorySlug: "birch-combos" },
   },
 ];
@@ -142,9 +144,10 @@ export interface ActivePromotion {
 
 /**
  * Promotions to show, in the order listed above: each needs at least one
- * active product, and a time-limited one must not be paused or ended.
+ * active product, and a time-limited one must not be paused or ended. Cached
+ * per request, as the announcement bar and the page often both ask for it.
  */
-export async function getActivePromotions(): Promise<ActivePromotion[]> {
+export const getActivePromotions = cache(async (): Promise<ActivePromotion[]> => {
   const results = await Promise.all(
     PROMOTIONS.map(async (promotion): Promise<ActivePromotion | null> => {
       const [page, window] = await Promise.all([
@@ -184,6 +187,34 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
     }),
   );
   return results.filter((r): r is ActivePromotion => r !== null);
+});
+
+/** What the homepage needs to advertise a promotion. Safe to send to the browser. */
+export interface PromotionTeaser {
+  slug: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  cta: string;
+  href: string;
+  image: { desktop: string; mobile: string };
+}
+
+/** Every running promotion, ready for the homepage. Never takes the page down. */
+export async function getPromotionTeasers(): Promise<PromotionTeaser[]> {
+  const active = await getActivePromotions().catch(() => []);
+  return active.map(({ promotion: p, products: [cover], eyebrow, cta }) => {
+    const photo = cover.imageUrl ?? getCategoryImage(cover.categorySlug);
+    return {
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      eyebrow,
+      cta,
+      href: p.href,
+      image: p.image ?? { desktop: photo, mobile: photo },
+    };
+  });
 }
 
 /**

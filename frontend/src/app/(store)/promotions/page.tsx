@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getActivePromotions, promotionHighlight } from "@/lib/promotions";
 import { getCategoryImage } from "@/lib/placeholder";
 import { Reveal } from "@/components/motion/Reveal";
+import { BANNER_IMAGE_CLASS, BannerPicture } from "@/components/promotions/BannerPicture";
 
 export const metadata: Metadata = {
   title: "Promotions",
@@ -14,34 +15,6 @@ export const metadata: Metadata = {
 
 // Promotions appear and disappear with admin edits — never bake a snapshot.
 export const dynamic = "force-dynamic";
-
-const BANNER_IMAGE_CLASS =
-  "absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
-
-/** The desktop photo from 640px up, the tall mobile photo below (Next's art-direction pattern). */
-function BannerPicture({
-  image,
-  priority,
-}: {
-  image: { desktop: string; mobile: string };
-  priority: boolean;
-}) {
-  const common = { alt: "", sizes: "(min-width: 1240px) 1180px, 100vw", priority };
-  const {
-    props: { srcSet: desktop },
-  } = getImageProps({ ...common, src: image.desktop, width: 1672, height: 941 });
-  const {
-    props: { srcSet: mobile, ...rest },
-  } = getImageProps({ ...common, src: image.mobile, width: 1122, height: 1402 });
-
-  return (
-    <picture>
-      <source media="(min-width: 640px)" srcSet={desktop} />
-      <source srcSet={mobile} />
-      <img {...rest} alt="" className={BANNER_IMAGE_CLASS} />
-    </picture>
-  );
-}
 
 export default async function PromotionsPage() {
   const active = await getActivePromotions();
