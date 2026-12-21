@@ -144,7 +144,7 @@ export interface ActivePromotion {
 
 /**
  * Promotions to show, in the order listed above: each needs at least one
- * active product, and a time-limited one must not be paused or ended. Cached
+ * active product, and a time-limited one must not have ended. Cached
  * per request, as the announcement bar and the page often both ask for it.
  */
 export const getActivePromotions = cache(async (): Promise<ActivePromotion[]> => {
@@ -166,7 +166,6 @@ export const getActivePromotions = cache(async (): Promise<ActivePromotion[]> =>
       }
 
       switch (windowStatus(window)) {
-        case "paused":
         case "ended":
           return null;
         case "upcoming":
@@ -176,6 +175,9 @@ export const getActivePromotions = cache(async (): Promise<ActivePromotion[]> =>
             cta: "Preview offer",
             announcement: `${promotion.title}: choose your own price on selected scents, from ${formatDayMonth(window.startsAt)}`,
           };
+        // Paused still shows: the sale stays on the site until it ends, and
+        // its own page says when offers are not being taken.
+        case "paused":
         case "live":
           return {
             ...base,
