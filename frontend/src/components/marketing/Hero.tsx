@@ -43,10 +43,10 @@ const SLIDES: HeroSlide[] = [
   {
     imageDesktop: "/hero/1-desktop.webp",
     imageMobile: "/hero/1-mobile.webp",
-    eyebrow: "Made in Accra",
+    eyebrow: "FDA-Approved",
     headline: "Find Your Signature Scent",
     subline:
-      "Reed diffusers, room sprays and fragrance oils, made in Accra and delivered across Ghana.",
+      "Long-lasting reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana.",
     ctaLabel: "Shop All Fragrances",
     ctaHref: "/shop",
   },

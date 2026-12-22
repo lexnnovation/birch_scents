@@ -8,7 +8,7 @@ import { Pagination, STORE_PAGE_SIZE, parsePage } from "@/components/product/Pag
 export const metadata: Metadata = {
   title: "Shop home fragrance in Ghana",
   description:
-    "Shop Birchscents reed diffusers, room and fabric sprays and fragrance oils. Long-lasting home fragrance, made in Accra and delivered across Ghana.",
+    "Ghana's leading premium home fragrance brand. Shop FDA-approved, long-lasting reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana.",
   alternates: { canonical: "/shop" },
 };
 

@@ -31,7 +31,7 @@ export function ShopChrome({
         <p className="text-muted-foreground mt-3 max-w-[52ch]">
           {active
             ? active.description
-            : "Everything we make, in one place. Made in Accra and FDA-approved."}
+            : "Ghana’s leading premium home fragrance brand. Shop FDA-approved, long-lasting reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana."}
         </p>
       </header>
       <CategoryFilter categories={categories} active={activeSlug} />

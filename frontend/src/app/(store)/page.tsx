@@ -58,8 +58,8 @@ export default async function HomePage() {
       <JsonLd data={storeJsonLd()} />
       {/* The banner rotates, so the page's main heading stays fixed here. */}
       <h1 className="sr-only">
-        Birchscents: luxury reed diffusers, room sprays and fragrance oils, made in Accra and
-        delivered across Ghana
+        Birchscents: Ghana&rsquo;s leading premium home fragrance brand. FDA-approved, long-lasting
+        reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana
       </h1>
       <Hero />
       <TrustBar />
