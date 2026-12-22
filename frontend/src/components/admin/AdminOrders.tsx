@@ -93,7 +93,10 @@ export function AdminOrders() {
 
   return (
     <>
-      <AdminPageHeader title="Orders" description="Customer orders and their fulfilment status." />
+      <AdminPageHeader
+        title="Orders"
+        description="Paid orders and their fulfilment status. Unpaid checkouts appear here once Paystack confirms the payment."
+      />
 
       {orders !== null && list.length === 0 ? (
         <div className="border-border rounded-2xl border border-dashed py-16 text-center">

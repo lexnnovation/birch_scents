@@ -17,7 +17,12 @@ class OrderController extends Controller
     {
         $perPage = min((int) $request->integer('perPage', 20), 100);
 
-        $query = Order::query()->with(['items.variant.product', 'user'])->latest();
+        // Staff only see orders someone has paid for. An unpaid checkout stays
+        // in Paystack, and turns up here by itself once its payment comes in.
+        $query = Order::query()
+            ->whereNot('status', OrderStatus::Pending)
+            ->with(['items.variant.product', 'user'])
+            ->latest();
 
         if ($status = $request->string('status')->toString()) {
             $query->where('status', $status);

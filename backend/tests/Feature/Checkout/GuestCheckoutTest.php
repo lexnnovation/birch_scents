@@ -112,8 +112,9 @@ it('fulfils a guest order once Paystack confirms the payment', function () {
 it('shows admins guest orders, and the account email on older ones', function () {
     [, $token] = adminUserAndToken();
     $buyer = User::factory()->create(['email' => 'old@example.com']);
-    Order::factory()->create(['user_id' => $buyer->id, 'created_at' => now()->subDay()]);
-    Order::factory()->create(['user_id' => null, 'customer_email' => 'guest@example.com']);
+    // Paid, because the back office lists only paid orders.
+    Order::factory()->create(['user_id' => $buyer->id, 'created_at' => now()->subDay(), 'status' => OrderStatus::Paid]);
+    Order::factory()->create(['user_id' => null, 'customer_email' => 'guest@example.com', 'status' => OrderStatus::Paid]);
 
     $this->withToken($token)->getJson('/api/v1/bo/orders')
         ->assertOk()

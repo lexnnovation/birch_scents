@@ -26,6 +26,18 @@ it('lists orders across all customers, filterable by status', function () {
     expect($response->json('meta.total'))->toBe(2);
 });
 
+it('leaves unpaid orders out of the list, even when asked for them', function () {
+    [, $token] = adminUserAndToken();
+    Order::factory()->create(['status' => OrderStatus::Pending]);
+    $paid = Order::factory()->create(['status' => OrderStatus::Paid]);
+    $cancelled = Order::factory()->create(['status' => OrderStatus::Cancelled]);
+
+    $numbers = fn (string $query) => collect($this->withToken($token)->getJson('/api/v1/bo/orders'.$query)->assertOk()->json('data'))->pluck('orderNumber')->sort()->values()->all();
+
+    expect($numbers(''))->toBe(collect([$paid->order_number, $cancelled->order_number])->sort()->values()->all())
+        ->and($numbers('?status=pending'))->toBe([]);
+});
+
 it('allows a valid status transition', function () {
     [, $token] = adminUserAndToken();
     $order = Order::factory()->create(['status' => OrderStatus::Paid]);
