@@ -28,5 +28,5 @@ export const DELIVERY_METHODS: {
 export const DELIVERY_METHOD_TASK: Record<DeliveryMethod, string> = {
   pickup: "Pickup: contact the customer when it's ready",
   delivery: "Delivery to another region: send it to the address",
-  own_ride: "Customer books the ride: contact them when it's ready",
+  own_ride: "Customer books the ride to the address: contact them when it's ready",
 };

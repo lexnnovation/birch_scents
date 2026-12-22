@@ -17,7 +17,7 @@ class CheckoutRequest extends FormRequest
 
     public function rules(): array
     {
-        // Only delivery needs an address. An unknown method fails its own rule.
+        // Only pickup goes without an address. An unknown method fails its own rule.
         $sent = $this->input('delivery.method');
         $method = is_string($sent) ? DeliveryMethod::tryFrom($sent) : null;
         $address = $method === null || $method->needsAddress() ? 'required' : 'nullable';

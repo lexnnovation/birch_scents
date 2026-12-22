@@ -126,6 +126,8 @@ function CheckoutForm({
 
   const subtotal = cartSubtotal(items);
   const isDelivery = form.method === "delivery";
+  // Our delivery and the rider the customer books both need to know where to go.
+  const needsAddress = isDelivery || form.method === "own_ride";
   // With a single area there is nothing to choose, so it is picked for them.
   const zone = zones.length === 1 ? zones[0] : zones.find((z) => z.id === form.zone);
   // Shown only: the server works out the real fee from the chosen area.
@@ -145,8 +147,8 @@ function CheckoutForm({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = "Enter a valid email address";
     if (!form.method) e.method = "Choose how you'd like to get your order";
-    if (isDelivery) {
-      if (!zone) e.zone = "Choose your delivery area";
+    if (isDelivery && !zone) e.zone = "Choose your delivery area";
+    if (needsAddress) {
       if (!form.address.trim()) e.address = "Enter your delivery address";
       if (!form.city.trim()) e.city = "Enter your town or city";
     }
@@ -185,8 +187,8 @@ function CheckoutForm({
       phone: form.phone,
       method: form.method,
       zone: isDelivery && zone ? zone.id : null,
-      address: isDelivery ? form.address : null,
-      city: isDelivery ? form.city : null,
+      address: needsAddress ? form.address : null,
+      city: needsAddress ? form.city : null,
       note: form.note || null,
     };
 
@@ -330,9 +332,9 @@ function CheckoutForm({
           </fieldset>
 
           <div className="mt-6 grid gap-5">
-            {isDelivery && (
+            {needsAddress && (
               <>
-                {zones.length !== 1 && (
+                {isDelivery && zones.length !== 1 && (
                   <div>
                     <Label id="zone-label">Delivery area</Label>
                     {zones.length === 0 ? (
@@ -401,7 +403,7 @@ function CheckoutForm({
             )}
             <Field
               id="note"
-              label={isDelivery ? "Delivery note (optional)" : "Note (optional)"}
+              label={needsAddress ? "Delivery note (optional)" : "Note (optional)"}
               value={form.note}
               onChange={set("note")}
             />

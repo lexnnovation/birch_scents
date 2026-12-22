@@ -42,30 +42,56 @@ it('charges the fee of the chosen delivery area', function (string $zone, string
     ['other-regions', 'Other regions', 7000],
 ]);
 
-it('charges nothing for pickup or a ride the customer books, and keeps no address', function (string $method) {
+it('charges nothing for pickup, and keeps no address', function () {
     fakePaystackInitialize();
     $variant = ProductVariant::factory()->create(['price_pesewas' => 7800, 'stock' => 5]);
 
     // Address and area are ignored, even if sent.
-    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => $method, 'zone' => 'other-regions']))
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'pickup', 'zone' => 'other-regions']))
         ->assertCreated();
 
     expect(Order::sole())
-        ->delivery_method->toBe(DeliveryMethod::from($method))
+        ->delivery_method->toBe(DeliveryMethod::Pickup)
         ->delivery_zone->toBeNull()
         ->delivery_fee_pesewas->toBe(0)
         ->total_pesewas->toBe(7800)
         ->delivery_address->toBeNull()
         ->delivery_city->toBeNull();
-})->with(['pickup', 'own_ride']);
+});
 
-it('needs no address for pickup or a ride the customer books', function (string $method) {
+it('needs no address for pickup', function () {
     fakePaystackInitialize();
     $variant = ProductVariant::factory()->create(['stock' => 5]);
 
-    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => $method, 'address' => null, 'city' => null]))
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'pickup', 'address' => null, 'city' => null]))
         ->assertCreated();
-})->with(['pickup', 'own_ride']);
+});
+
+it('charges nothing for a ride the customer books, but keeps where it goes', function () {
+    fakePaystackInitialize();
+    $variant = ProductVariant::factory()->create(['price_pesewas' => 7800, 'stock' => 5]);
+
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'own_ride', 'zone' => 'other-regions']))
+        ->assertCreated();
+
+    expect(Order::sole())
+        ->delivery_method->toBe(DeliveryMethod::OwnRide)
+        ->delivery_zone->toBeNull()
+        ->delivery_fee_pesewas->toBe(0)
+        ->total_pesewas->toBe(7800)
+        ->delivery_address->toBe('12 Independence Ave')
+        ->delivery_city->not->toBeNull();
+});
+
+it('needs an address for a ride the customer books', function () {
+    $variant = ProductVariant::factory()->create(['stock' => 5]);
+
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'own_ride', 'address' => '', 'city' => null]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['delivery.address', 'delivery.city'])
+        ->assertJsonMissingValidationErrors(['delivery.zone']);
+    $this->assertDatabaseCount('orders', 0);
+});
 
 it('needs an area and an address for delivery', function () {
     $variant = ProductVariant::factory()->create(['stock' => 5]);
