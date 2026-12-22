@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { useUser } from "@/lib/supabase/use-user";
 import { useHydrated } from "@/lib/use-hydrated";
 import { checkout, DELIVERY_FEE_PESEWAS } from "@/lib/api/checkout";
 import { getProfile } from "@/lib/api/account";
+import { getOrderByNumber } from "@/lib/api/orders";
 import type { ApiError, CartItem, UserProfile } from "@/types";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
@@ -75,6 +76,12 @@ export default function CheckoutPage() {
 function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProfile | null }) {
   const router = useRouter();
   const setPendingOrder = useCart((s) => s.setPendingOrder);
+  const pendingOrderNumber = useCart((s) => s.pendingOrderNumber);
+  const pendingOrderKey = useCart((s) => s.pendingOrderKey);
+  /** An earlier order from this device that may already have been paid. */
+  const [earlierOrder, setEarlierOrder] = useState<string | null>(null);
+  /** Set when the shopper says the earlier order was not paid. */
+  const payAnyway = useRef(false);
 
   const [form, setForm] = useState<Form>(() => ({
     name: profile?.name ?? "",
@@ -115,6 +122,25 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     if (!validate()) return;
 
     setPlacing(true);
+
+    // Mobile Money can be approved after the payment window is closed, so a
+    // shopper who comes back and orders again could pay twice. Check the last
+    // order from this device first.
+    if (pendingOrderNumber && !payAnyway.current) {
+      const earlier = await getOrderByNumber(pendingOrderNumber, pendingOrderKey).catch(() => null);
+      if (earlier && earlier.status !== "cancelled") {
+        if (earlier.status === "pending") {
+          setEarlierOrder(pendingOrderNumber);
+          setPlacing(false);
+        } else {
+          // Already paid: its page confirms it and empties the cart.
+          router.push(orderStatusHref(pendingOrderNumber, pendingOrderKey));
+        }
+        return;
+      }
+    }
+    payAnyway.current = false;
+
     const deliveryDetails = {
       name: form.name,
       phone: form.phone,
@@ -256,6 +282,37 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               <span className="tabular-nums">{formatPesewas(total)}</span>
             </div>
           </div>
+          {earlierOrder && (
+            <div
+              role="alert"
+              className="border-brand/40 bg-brand/10 mt-4 rounded-2xl border p-4 text-sm"
+            >
+              <p>
+                You started paying for order {earlierOrder}. If you approved that payment, it may
+                still be confirming. Please check your Mobile Money or bank messages before you pay
+                again.
+              </p>
+              <Link
+                href={orderStatusHref(earlierOrder, pendingOrderKey)}
+                className="mt-2 inline-block font-semibold underline underline-offset-4"
+              >
+                Check order {earlierOrder}
+              </Link>
+              <Button
+                type="submit"
+                variant="outline"
+                size="pill"
+                className="mt-3 w-full"
+                disabled={placing}
+                onClick={() => {
+                  payAnyway.current = true;
+                  setEarlierOrder(null);
+                }}
+              >
+                It was not paid. Pay now
+              </Button>
+            </div>
+          )}
           {submitError && (
             <div className="mt-4">
               <p className="text-destructive text-sm" role="alert">
@@ -276,7 +333,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
             variant="brand"
             size="pill"
             className="mt-6 w-full"
-            disabled={placing}
+            disabled={placing || earlierOrder !== null}
           >
             {placing ? "Opening payment…" : "Place order"}
           </Button>
@@ -285,6 +342,14 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
       </div>
     </form>
   );
+}
+
+/** The page that waits for an order's payment and opens its confirmation. */
+function orderStatusHref(orderNumber: string, orderKey: string | null): string {
+  return `/checkout/callback?${new URLSearchParams({
+    orderNumber,
+    ...(orderKey ? { key: orderKey } : {}),
+  })}`;
 }
 
 function Field({
