@@ -8,11 +8,8 @@ use Illuminate\Support\Str;
 it('forbids non-admins from admin order routes', function () {
     $user = User::factory()->create(['supabase_id' => (string) Str::uuid()]);
     $token = tokenFor($user->supabase_id);
-    $order = Order::factory()->create();
 
     $this->withToken($token)->getJson('/api/v1/bo/orders')->assertStatus(403);
-    $this->withToken($token)->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'paid'])
-        ->assertStatus(403);
 });
 
 it('lists orders across all customers, filterable by status', function () {
@@ -38,28 +35,6 @@ it('leaves unpaid orders out of the list, even when asked for them', function ()
         ->and($numbers('?status=pending'))->toBe([]);
 });
 
-it('allows a valid status transition', function () {
-    [, $token] = adminUserAndToken();
-    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
-
-    $response = $this->withToken($token)
-        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'processing'])
-        ->assertOk();
-
-    $response->assertJsonPath('data.status', 'processing');
-    expect($order->fresh()->status)->toBe(OrderStatus::Processing);
-});
-
-it('never lets an admin mark an order paid: only Paystack can', function () {
-    [, $token] = adminUserAndToken();
-    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
-
-    $this->withToken($token)
-        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'paid'])
-        ->assertStatus(422);
-    expect($order->fresh()->status)->toBe(OrderStatus::Pending);
-});
-
 it('rate-limits the back office', function () {
     [, $token] = adminUserAndToken();
 
@@ -70,22 +45,15 @@ it('rate-limits the back office', function () {
     $this->withToken($token)->getJson('/api/v1/bo/orders')->assertStatus(429);
 });
 
-it('rejects an invalid status transition', function () {
+it('never lets anyone change an order status from the back office', function () {
     [, $token] = adminUserAndToken();
-    $order = Order::factory()->create(['status' => OrderStatus::Delivered]);
+    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
 
-    $this->withToken($token)
-        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'pending'])
-        ->assertStatus(422);
+    foreach (['processing', 'cancelled', 'pending', 'delivered'] as $status) {
+        $this->withToken($token)
+            ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => $status])
+            ->assertNotFound();
+    }
 
-    expect($order->fresh()->status)->toBe(OrderStatus::Delivered);
-});
-
-it('rejects an unknown status value', function () {
-    [, $token] = adminUserAndToken();
-    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
-
-    $this->withToken($token)
-        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'not-a-real-status'])
-        ->assertStatus(422);
+    expect($order->fresh()->status)->toBe(OrderStatus::Paid);
 });

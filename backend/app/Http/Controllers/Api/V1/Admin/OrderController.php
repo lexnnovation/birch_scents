@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -39,20 +37,5 @@ class OrderController extends Controller
                 'lastPage' => $paginator->lastPage(),
             ],
         ]);
-    }
-
-    public function update(UpdateOrderStatusRequest $request, Order $order): JsonResponse
-    {
-        $next = OrderStatus::from($request->validated()['status']);
-
-        if (! $order->status->canTransitionTo($next)) {
-            throw ValidationException::withMessages([
-                'status' => "Cannot transition an order from {$order->status->value} to {$next->value}.",
-            ]);
-        }
-
-        $order->update(['status' => $next]);
-
-        return response()->json(['data' => new OrderResource($order->load(['items.variant.product', 'user']))]);
     }
 }

@@ -1,4 +1,4 @@
-import type { Order, OrderStatus, Paginated, Product, ProductVariant, VariantLabel } from "@/types";
+import type { Order, Paginated, Product, ProductVariant, VariantLabel } from "@/types";
 import { apiFetch } from "./client";
 
 /**
@@ -100,11 +100,4 @@ export interface GetAdminOrdersParams {
 export function getAdminOrders(params: GetAdminOrdersParams = {}): Promise<Paginated<Order>> {
   const { page = 1, perPage = 20 } = params;
   return apiFetch<Paginated<Order>>("/bo/orders", { params: { page, perPage } });
-}
-
-export function updateOrderStatus(orderId: string, status: OrderStatus): Promise<Order> {
-  return apiFetch<{ data: Order }>(`/bo/orders/${orderId}`, {
-    method: "PATCH",
-    body: { status },
-  }).then((res) => res.data);
 }

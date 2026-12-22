@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import type { ApiError, Order, OrderStatus } from "@/types";
-import { getAdminOrders, updateOrderStatus } from "@/lib/api/admin";
+import type { ApiError, Order } from "@/types";
+import { getAdminOrders } from "@/lib/api/admin";
 import { formatPesewas } from "@/lib/money";
 import { DELIVERY_METHOD_TASK } from "@/lib/delivery";
 import { AdminPageHeader } from "./AdminPageHeader";
@@ -18,26 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-
-/** Mirrors the backend's `OrderStatus::allowedTransitions()` so the admin can't pick a move the API will reject. */
-const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  // Only a verified Paystack payment marks an order paid.
-  pending: ["cancelled"],
-  paid: ["processing", "cancelled"],
-  processing: ["delivered", "cancelled"],
-  delivered: [],
-  cancelled: [],
-};
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GH", {
@@ -52,7 +35,6 @@ export function AdminOrders() {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [updating, setUpdating] = useState(false);
   const router = useRouter();
 
   const load = useCallback(
@@ -77,19 +59,6 @@ export function AdminOrders() {
 
   const list = orders ?? [];
   const selected = list.find((o) => o.id === selectedId) ?? null;
-
-  async function changeStatus(order: Order, status: OrderStatus) {
-    setUpdating(true);
-    try {
-      const updated = await updateOrderStatus(order.id, status);
-      setOrders((prev) => (prev ? prev.map((o) => (o.id === updated.id ? updated : o)) : prev));
-      toast.success(`${order.orderNumber} → ${status}`);
-    } catch (error) {
-      toast.error((error as ApiError).message ?? "Could not update order status.");
-    } finally {
-      setUpdating(false);
-    }
-  }
 
   return (
     <>
@@ -209,25 +178,8 @@ export function AdminOrders() {
                   <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">
                     Status
                   </p>
-                  <Select
-                    value={selected.status}
-                    onValueChange={(s) => void changeStatus(selected, s as OrderStatus)}
-                    disabled={updating || ALLOWED_TRANSITIONS[selected.status].length === 0}
-                  >
-                    <SelectTrigger className="h-10 w-56">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={selected.status} className="capitalize">
-                        {selected.status}
-                      </SelectItem>
-                      {ALLOWED_TRANSITIONS[selected.status].map((s) => (
-                        <SelectItem key={s} value={s} className="capitalize">
-                          {s}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {/* Final once Paystack confirms the payment: refunds happen in Paystack. */}
+                  <OrderStatusBadge status={selected.status} />
                 </div>
 
                 <div>

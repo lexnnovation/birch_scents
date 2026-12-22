@@ -80,6 +80,6 @@ Route::prefix('bo')->middleware(['auth.supabase', 'admin', 'throttle:admin'])->g
     Route::delete('variants/{variant}', [AdminProductVariantController::class, 'destroy']);
     Route::patch('variants/{variant}/stock', [AdminVariantController::class, 'updateStock']);
 
+    // Read only: a paid order is final here. Refunds happen in Paystack.
     Route::get('orders', [AdminOrderController::class, 'index']);
-    Route::patch('orders/{order}', [AdminOrderController::class, 'update']);
 });
