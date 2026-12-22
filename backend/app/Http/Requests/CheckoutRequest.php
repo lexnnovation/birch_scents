@@ -17,9 +17,9 @@ class CheckoutRequest extends FormRequest
 
     public function rules(): array
     {
-        // A checkout that names no method is the older storefront's: delivery
-        // at the old flat fee, address required.
-        $method = DeliveryMethod::tryFrom((string) $this->input('delivery.method'));
+        // Only delivery needs an address. An unknown method fails its own rule.
+        $sent = $this->input('delivery.method');
+        $method = is_string($sent) ? DeliveryMethod::tryFrom($sent) : null;
         $address = $method === null || $method->needsAddress() ? 'required' : 'nullable';
 
         return [
@@ -39,7 +39,7 @@ class CheckoutRequest extends FormRequest
             'delivery' => ['required', 'array'],
             'delivery.name' => ['required', 'string', 'max:255'],
             'delivery.phone' => ['required', 'string', 'max:30'],
-            'delivery.method' => ['nullable', Rule::enum(DeliveryMethod::class)],
+            'delivery.method' => ['required', Rule::enum(DeliveryMethod::class)],
             'delivery.zone' => [
                 Rule::requiredIf($method === DeliveryMethod::Delivery),
                 'nullable',
@@ -57,6 +57,7 @@ class CheckoutRequest extends FormRequest
             'items.*.offerPesewas.max' => OfferResult::MAX_MESSAGE,
             'delivery.zone.required' => 'Choose your delivery area.',
             'delivery.zone.in' => 'Choose your delivery area.',
+            'delivery.method.required' => 'Choose how you would like to get your order.',
         ];
     }
 }

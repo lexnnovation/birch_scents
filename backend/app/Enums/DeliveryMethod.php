@@ -8,10 +8,10 @@ enum DeliveryMethod: string
     /** The customer collects it from us. Free. */
     case Pickup = 'pickup';
 
-    /** Our rider takes it to the customer, priced by area (config/checkout.php). */
+    /** We send it to the customer, priced by area (config/checkout.php). */
     case Delivery = 'delivery';
 
-    /** We contact the customer when it is ready; they book and pay their own Uber or Yango. Free. */
+    /** We contact the customer when it is ready; they book and pay their own Uber, Yango, Bolt or similar. Free. */
     case OwnRide = 'own_ride';
 
     public function needsAddress(): bool

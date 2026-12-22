@@ -46,7 +46,7 @@ it('charges the customer-chosen price for a Name Your Price line', function () {
         ['variantId' => (string) $variant->id, 'quantity' => 2, 'offerPesewas' => 18000],
     ])->assertCreated();
 
-    $expectedTotal = 18000 * 2 + config('checkout.delivery_fee_pesewas');
+    $expectedTotal = 18000 * 2 + config('checkout.delivery_zones.other-regions.fee_pesewas');
 
     $this->assertDatabaseHas('orders', [
         'order_number' => $response->json('data.orderNumber'),

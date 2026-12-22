@@ -24,7 +24,7 @@ it('lets a guest check out, at server-side prices', function () {
 
     $data = $this->postJson('/api/v1/checkout', guestPayload($variant))->assertCreated()->json('data');
 
-    $total = 49000 + config('checkout.delivery_fee_pesewas');
+    $total = 49000 + config('checkout.delivery_zones.other-regions.fee_pesewas');
     $this->assertDatabaseHas('orders', [
         'order_number' => $data['orderNumber'],
         'user_id' => null,

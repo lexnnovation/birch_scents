@@ -168,12 +168,7 @@ class CheckoutService
      */
     private function delivery(array $delivery): array
     {
-        $method = DeliveryMethod::tryFrom($delivery['method'] ?? '');
-
-        if ($method === null) {
-            // The older storefront, which offered only delivery at a flat fee.
-            return [DeliveryMethod::Delivery, null, config('checkout.delivery_fee_pesewas')];
-        }
+        $method = DeliveryMethod::from($delivery['method']);
 
         if ($method !== DeliveryMethod::Delivery) {
             return [$method, null, 0];

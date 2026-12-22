@@ -7,38 +7,20 @@ return [
     | Delivery areas
     |--------------------------------------------------------------------------
     |
-    | Where our rider delivers, and the fee for each, in pesewas (CLAUDE.md §8:
-    | integers only). Checkout lists them in this order. Pickup and Book your
-    | own ride are free. To change a price, edit it here and redeploy.
+    | Where we deliver, and the fee for each, in pesewas (CLAUDE.md §8:
+    | integers only). Customers in Accra pick up or book their own ride, so
+    | delivery is only for other regions. With one area, checkout shows no
+    | area list. Pickup and own ride are free. To change a price, edit it
+    | here and redeploy.
     |
     */
 
     'delivery_zones' => [
-        'within-accra' => [
-            'label' => 'Within Accra',
-            'fee_pesewas' => 5000,
-        ],
-        'tema-adenta' => [
-            'label' => 'Ashaiman, Tema, Adenta (Frafra, Oyibi, Dodowa, Afienya), Michel Camp',
-            'fee_pesewas' => 6000,
-        ],
-        'outside-accra' => [
-            'label' => 'Outside Accra',
-            'fee_pesewas' => 6000,
+        'other-regions' => [
+            'label' => 'Other regions',
+            'fee_pesewas' => 7000,
         ],
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Old flat delivery fee
-    |--------------------------------------------------------------------------
-    |
-    | Only for a checkout that doesn't say how the order is delivered: the
-    | storefront from before delivery areas. Remove once it is no longer live.
-    |
-    */
-
-    'delivery_fee_pesewas' => (int) env('CHECKOUT_DELIVERY_FEE_PESEWAS', 2000),
 
     /*
     |--------------------------------------------------------------------------

@@ -12,6 +12,8 @@ function validDelivery(array $overrides = []): array
     return array_merge([
         'name' => 'Ama Owusu',
         'phone' => '+233241234567',
+        'method' => 'delivery',
+        'zone' => 'other-regions',
         'address' => '12 Independence Ave',
         'city' => 'Accra',
         'note' => null,
@@ -54,7 +56,7 @@ it('computes totals from server-side prices, ignoring anything the client sends'
     ])->assertCreated();
 
     $expectedSubtotal = 24500 * 2;
-    $expectedTotal = $expectedSubtotal + config('checkout.delivery_fee_pesewas');
+    $expectedTotal = $expectedSubtotal + config('checkout.delivery_zones.other-regions.fee_pesewas');
 
     $response->assertJsonStructure(['data' => ['authorizationUrl', 'accessCode', 'reference', 'orderNumber']]);
     $response->assertJsonPath('data.authorizationUrl', 'https://checkout.paystack.com/real-looking-code');

@@ -19,9 +19,7 @@ it('lists the delivery areas with their fees', function () {
     $this->getJson('/api/v1/delivery-options')
         ->assertOk()
         ->assertExactJson(['data' => ['zones' => [
-            ['id' => 'within-accra', 'label' => 'Within Accra', 'feePesewas' => 5000],
-            ['id' => 'tema-adenta', 'label' => 'Ashaiman, Tema, Adenta (Frafra, Oyibi, Dodowa, Afienya), Michel Camp', 'feePesewas' => 6000],
-            ['id' => 'outside-accra', 'label' => 'Outside Accra', 'feePesewas' => 6000],
+            ['id' => 'other-regions', 'label' => 'Other regions', 'feePesewas' => 7000],
         ]]]);
 });
 
@@ -41,9 +39,7 @@ it('charges the fee of the chosen delivery area', function (string $zone, string
         ->delivery_address->toBe('12 Independence Ave');
     Http::assertSent(fn (Request $r) => $r['amount'] === 7800 + $fee);
 })->with([
-    ['within-accra', 'Within Accra', 5000],
-    ['tema-adenta', 'Ashaiman, Tema, Adenta (Frafra, Oyibi, Dodowa, Afienya), Michel Camp', 6000],
-    ['outside-accra', 'Outside Accra', 6000],
+    ['other-regions', 'Other regions', 7000],
 ]);
 
 it('charges nothing for pickup or a ride the customer books, and keeps no address', function (string $method) {
@@ -51,7 +47,7 @@ it('charges nothing for pickup or a ride the customer books, and keeps no addres
     $variant = ProductVariant::factory()->create(['price_pesewas' => 7800, 'stock' => 5]);
 
     // Address and area are ignored, even if sent.
-    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => $method, 'zone' => 'outside-accra']))
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => $method, 'zone' => 'other-regions']))
         ->assertCreated();
 
     expect(Order::sole())
@@ -74,7 +70,7 @@ it('needs no address for pickup or a ride the customer books', function (string 
 it('needs an area and an address for delivery', function () {
     $variant = ProductVariant::factory()->create(['stock' => 5]);
 
-    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'delivery', 'address' => '', 'city' => '']))
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'delivery', 'zone' => null, 'address' => '', 'city' => '']))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['delivery.zone', 'delivery.address', 'delivery.city']);
     $this->assertDatabaseCount('orders', 0);
@@ -89,40 +85,53 @@ it('rejects an unknown area, method or a fee sent by the browser', function (arr
     $this->assertDatabaseCount('orders', 0);
 })->with([
     'made-up area' => [['method' => 'delivery', 'zone' => 'free-zone'], 'delivery.zone'],
-    'made-up method' => [['method' => 'drone', 'zone' => 'within-accra'], 'delivery.method'],
+    'made-up method' => [['method' => 'drone', 'zone' => 'other-regions'], 'delivery.method'],
 ]);
 
 it('never takes the delivery fee from the browser', function () {
     fakePaystackInitialize();
     $variant = ProductVariant::factory()->create(['price_pesewas' => 7800, 'stock' => 5]);
-    $payload = deliveryPayload($variant, ['method' => 'delivery', 'zone' => 'within-accra', 'feePesewas' => 0]);
+    $payload = deliveryPayload($variant, ['method' => 'delivery', 'zone' => 'other-regions', 'feePesewas' => 0]);
     $payload['deliveryFeePesewas'] = 0;
     $payload['totalPesewas'] = 100;
 
     $this->postJson('/api/v1/checkout', $payload)->assertCreated();
 
-    expect(Order::sole())->delivery_fee_pesewas->toBe(5000)->total_pesewas->toBe(12800);
+    expect(Order::sole())->delivery_fee_pesewas->toBe(7000)->total_pesewas->toBe(14800);
 });
 
-it('still charges the old flat fee when the storefront sends no method', function () {
+it('refuses a checkout that does not say how the order is delivered', function (mixed $method) {
+    $variant = ProductVariant::factory()->create(['stock' => 5]);
+
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => $method]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['delivery.method']);
+    $this->assertDatabaseCount('orders', 0);
+    $this->assertDatabaseCount('payments', 0);
+})->with([null, '', 'a list' => [['delivery']]]);
+
+it('never turns a free option into a paid one or the other way round', function () {
     fakePaystackInitialize();
     $variant = ProductVariant::factory()->create(['price_pesewas' => 7800, 'stock' => 5]);
 
-    $this->postJson('/api/v1/checkout', deliveryPayload($variant, []))->assertCreated();
+    // A free option with a made-up fee and a real area still costs nothing.
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'own_ride', 'zone' => 'other-regions', 'feePesewas' => 7000]))
+        ->assertCreated();
+    // Delivery with a fee of zero sent from the browser still pays the full fee.
+    $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'delivery', 'zone' => 'other-regions', 'feePesewas' => 0]))
+        ->assertCreated();
 
-    expect(Order::sole())
-        ->delivery_method->toBe(DeliveryMethod::Delivery)
-        ->delivery_zone->toBeNull()
-        ->delivery_fee_pesewas->toBe(config('checkout.delivery_fee_pesewas'));
+    expect(Order::orderBy('id')->pluck('total_pesewas')->all())->toBe([7800, 14800]);
+    Http::assertSentCount(2);
 });
 
 it('shows the method and area on the order', function () {
     fakePaystackInitialize();
     $variant = ProductVariant::factory()->create(['stock' => 5]);
-    $data = $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'delivery', 'zone' => 'tema-adenta']))->json('data');
+    $data = $this->postJson('/api/v1/checkout', deliveryPayload($variant, ['method' => 'delivery', 'zone' => 'other-regions']))->json('data');
 
     $this->getJson("/api/v1/orders/{$data['orderNumber']}/confirmation", ['X-Order-Key' => $data['orderKey']])
         ->assertOk()
         ->assertJsonPath('data.delivery.method', 'delivery')
-        ->assertJsonPath('data.delivery.zone', 'Ashaiman, Tema, Adenta (Frafra, Oyibi, Dodowa, Afienya), Michel Camp');
+        ->assertJsonPath('data.delivery.zone', 'Other regions');
 });
