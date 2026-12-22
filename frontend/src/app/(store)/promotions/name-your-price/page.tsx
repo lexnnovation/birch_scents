@@ -13,7 +13,7 @@ import { NameYourPricePicker, type OfferGroup } from "@/components/promotions/Na
 
 export const metadata: Metadata = {
   title: "Name Your Price Sales Promo",
-  description: "Make an offer on a selection of Birchscents fragrances.",
+  description: "Make an offer on a selection of Birchscents products.",
   alternates: { canonical: "/promotions/name-your-price" },
 };
 
@@ -92,7 +92,7 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         </p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price Sales Promo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Choose a type, pick your scent, then tell us what you would like to pay. If we accept your
+          Choose a type, make your pick, then tell us what you would like to pay. If we accept your
           offer, it is yours at that price.
         </p>
       </div>
@@ -104,7 +104,7 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         >
           <strong className="font-semibold">A preview.</strong> The Name Your Price Sales Promo
           opens on {formatWeekdayDayMonth(window.startsAt)} and runs until{" "}
-          {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your scents now.
+          {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your favourites now.
         </p>
       )}
 

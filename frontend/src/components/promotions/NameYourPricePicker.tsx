@@ -45,6 +45,13 @@ type Reply =
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** Types whose choices are fragrances. Anything else, like the vase, is an item. */
+const SCENTED_CATEGORIES = new Set(["reed-diffusers", "room-sprays", "fragrance-oils"]);
+
+/** What one choice in a type is called: "scent" or "item". */
+const choiceWord = (g: OfferGroup) =>
+  SCENTED_CATEGORIES.has(g.items[0]?.product.categorySlug ?? "") ? "scent" : "item";
+
 /** Keep the choice in the address bar without a server round trip. */
 function syncUrl(type: string, scent: string) {
   window.history.replaceState(null, "", `?${new URLSearchParams({ type, scent })}`);
@@ -267,7 +274,7 @@ export function NameYourPricePicker({
                       active ? "text-primary-foreground/75" : "text-muted-foreground",
                     )}
                   >
-                    {plural(g.items.length, "scent")}
+                    {plural(g.items.length, choiceWord(g))}
                   </span>
                 </button>
               );
@@ -276,7 +283,11 @@ export function NameYourPricePicker({
         </section>
 
         <section aria-labelledby={`${id}-step2`}>
-          <Step id={`${id}-step2`} number={2} title="Pick a scent" />
+          <Step
+            id={`${id}-step2`}
+            number={2}
+            title={choiceWord(group) === "scent" ? "Pick a scent" : "Pick an item"}
+          />
           {group.items.length > SEARCH_THRESHOLD && (
             <div className="relative mt-4">
               <Search
@@ -287,15 +298,15 @@ export function NameYourPricePicker({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search ${plural(group.items.length, "scent")}…`}
-                aria-label="Search scents"
+                placeholder={`Search ${plural(group.items.length, choiceWord(group))}…`}
+                aria-label={`Search ${choiceWord(group)}s`}
                 className="border-border bg-card focus-visible:border-foreground h-11 w-full rounded-full border pr-4 pl-10 text-sm outline-none"
               />
             </div>
           )}
           {visible.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center text-sm">
-              No scents match “{query.trim()}”.
+              No {choiceWord(group)}s match “{query.trim()}”.
             </p>
           ) : (
             <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
