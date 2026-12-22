@@ -29,7 +29,7 @@ const title = {
   template: "%s · Birchscents",
 };
 const description =
-  "Ghana's leading premium home fragrance brand. Discover FDA-approved, long-lasting reed diffusers, room and fabric sprays, fragrance oils and humidifiers.";
+  "Ghana's leading premium home fragrance brand. Shop FDA-approved, long-lasting reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
