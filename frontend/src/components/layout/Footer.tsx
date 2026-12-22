@@ -24,8 +24,8 @@ export function Footer() {
             Birchscents
           </p>
           <p className="text-muted-foreground mt-3 max-w-sm text-sm leading-relaxed">
-            Ghana&rsquo;s premier luxury home fragrance brand. FDA-approved, long-lasting scents
-            made in Accra. Inhale and feel the difference.
+            Ghana&rsquo;s leading premium home fragrance brand. Shop FDA-approved, long-lasting reed
+            diffusers, room and fabric sprays and fragrance oils, delivered across Ghana.
           </p>
           <PaymentMethods className="mt-6" />
         </div>
