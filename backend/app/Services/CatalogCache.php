@@ -93,7 +93,11 @@ class CatalogCache
             ->where('is_active', true)
             ->with(['category', 'variants' => fn ($q) => $q->where('is_active', true)])
             ->orderBy('name')
-            ->get();
+            ->get()
+            // Products a shopper can buy first, then sold-out ones, each A to Z.
+            // A product is in stock while any of its sizes is.
+            ->sortBy(fn (Product $p) => $p->variants->contains(fn ($v) => $v->stock > 0) ? 0 : 1)
+            ->values();
 
         // Rendered through the API Resources and round-tripped via JSON so the
         // snapshot holds plain arrays in exactly the shape the endpoints emit —

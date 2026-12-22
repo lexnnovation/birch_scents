@@ -178,3 +178,26 @@ it('404s for an inactive product slug', function () {
 it('404s for an unknown product slug', function () {
     $this->getJson('/api/v1/products/does-not-exist')->assertStatus(404);
 });
+
+it('lists products in stock before sold-out ones, each A to Z, across pages', function () {
+    $product = function (string $name, array $stocks) {
+        $p = Product::factory()->create(['name' => $name]);
+        foreach ($stocks as $stock) {
+            ProductVariant::factory()->for($p)->create(['stock' => $stock]);
+        }
+    };
+    $product('Ambusk', [0]);
+    $product('Cedar', [5]);
+    $product('Bamboo', [0, 3]); // one size left keeps it in stock
+    $product('Zest', [2]);
+    $product('Amber', [0, 0]);
+    // A sold-out size that is switched off doesn't count either way.
+    $hidden = Product::factory()->create(['name' => 'Lime']);
+    ProductVariant::factory()->for($hidden)->create(['stock' => 0]);
+    ProductVariant::factory()->for($hidden)->create(['stock' => 9, 'is_active' => false]);
+
+    $names = fn (array $query) => collect($this->getJson('/api/v1/products?'.http_build_query($query))->assertOk()->json('data'))->pluck('name')->all();
+
+    expect($names([]))->toBe(['Bamboo', 'Cedar', 'Zest', 'Amber', 'Ambusk', 'Lime'])
+        ->and($names(['perPage' => 3, 'page' => 2]))->toBe(['Amber', 'Ambusk', 'Lime']);
+});
