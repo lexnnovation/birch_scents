@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
-import { Archivo, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthTokenProvider } from "@/lib/api/auth-token-provider";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Display / headings — bold, slightly condensed grotesque (Bella Vita direction).
-// Weights pinned to what's actually used (font-semibold/bold/extrabold on
-// headings only) instead of the full variable range — cut ~3 font files
-// down to 2 smaller static ones, which was the dominant LCP cost on mobile.
-const archivo = Archivo({
+// Fonts ship with the site (from Google Fonts, latin set) instead of being
+// downloaded at build time: a failed download on the build server broke a
+// production deploy. Each file is a variable font covering the weights used.
+
+// Display / headings: bold, slightly condensed grotesque (Bella Vita direction).
+const archivo = localFont({
+  src: "./fonts/archivo-latin.woff2",
   variable: "--font-archivo",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["600", "700", "800"],
+  weight: "600 800",
 });
 
-// Body / UI — clean neutral sans. Needs the lighter end too (plain body text).
-const inter = Inter({
+// Body / UI: clean neutral sans.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
 const title = {
