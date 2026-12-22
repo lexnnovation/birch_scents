@@ -31,7 +31,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** Mirrors the backend's `OrderStatus::allowedTransitions()` so the admin can't pick a move the API will reject. */
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  pending: ["paid", "cancelled"],
+  // Only a verified Paystack payment marks an order paid.
+  pending: ["cancelled"],
   paid: ["processing", "cancelled"],
   processing: ["delivered", "cancelled"],
   delivered: [],
