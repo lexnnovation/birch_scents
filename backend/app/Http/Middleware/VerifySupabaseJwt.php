@@ -30,6 +30,8 @@ class VerifySupabaseJwt
 {
     private const JWKS_CACHE_KEY = 'supabase_jwks';
 
+    private const JWKS_REFRESHED_KEY = 'supabase_jwks_refreshed';
+
     public function handle(Request $request, Closure $next): Response
     {
         $problem = $this->authenticate($request);
@@ -49,7 +51,13 @@ class VerifySupabaseJwt
         try {
             $payload = JWT::decode($token, $this->jwks());
         } catch (UnexpectedValueException) {
-            // Possibly a rotated signing key we haven't cached yet — refetch once and retry.
+            // Supabase may have rotated its keys, so fetch them again, but at
+            // most once a minute: otherwise every made-up token would make us
+            // download the keys, which anyone could use to flood Supabase.
+            if (! Cache::add(self::JWKS_REFRESHED_KEY, true, now()->addMinute())) {
+                return 'Invalid or expired token.';
+            }
+
             try {
                 $payload = JWT::decode($token, $this->jwks(fresh: true));
             } catch (\Throwable) {

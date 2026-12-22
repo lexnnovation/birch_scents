@@ -28,14 +28,34 @@ it('lists orders across all customers, filterable by status', function () {
 
 it('allows a valid status transition', function () {
     [, $token] = adminUserAndToken();
-    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
 
     $response = $this->withToken($token)
-        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'paid'])
+        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'processing'])
         ->assertOk();
 
-    $response->assertJsonPath('data.status', 'paid');
-    expect($order->fresh()->status)->toBe(OrderStatus::Paid);
+    $response->assertJsonPath('data.status', 'processing');
+    expect($order->fresh()->status)->toBe(OrderStatus::Processing);
+});
+
+it('never lets an admin mark an order paid: only Paystack can', function () {
+    [, $token] = adminUserAndToken();
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    $this->withToken($token)
+        ->patchJson("/api/v1/bo/orders/{$order->order_number}", ['status' => 'paid'])
+        ->assertStatus(422);
+    expect($order->fresh()->status)->toBe(OrderStatus::Pending);
+});
+
+it('rate-limits the back office', function () {
+    [, $token] = adminUserAndToken();
+
+    for ($i = 0; $i < 120; $i++) {
+        $this->withToken($token)->getJson('/api/v1/bo/orders')->assertOk();
+    }
+
+    $this->withToken($token)->getJson('/api/v1/bo/orders')->assertStatus(429);
 });
 
 it('rejects an invalid status transition', function () {

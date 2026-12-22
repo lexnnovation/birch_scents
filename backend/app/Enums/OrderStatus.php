@@ -14,7 +14,10 @@ enum OrderStatus: string
     public function allowedTransitions(): array
     {
         return match ($this) {
-            self::Pending => [self::Paid, self::Cancelled],
+            // Only a verified Paystack payment marks an order paid (the
+            // webhook), never a person: a mistake or a stolen admin login
+            // could otherwise ship goods nobody paid for.
+            self::Pending => [self::Cancelled],
             self::Paid => [self::Processing, self::Cancelled],
             self::Processing => [self::Delivered, self::Cancelled],
             self::Delivered, self::Cancelled => [],

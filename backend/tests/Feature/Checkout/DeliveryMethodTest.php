@@ -135,3 +135,15 @@ it('shows the method and area on the order', function () {
         ->assertJsonPath('data.delivery.method', 'delivery')
         ->assertJsonPath('data.delivery.zone', 'Other regions');
 });
+
+it('refuses an order with too many lines or a huge quantity', function () {
+    $variant = ProductVariant::factory()->create(['stock' => 5000]);
+    $tooMany = deliveryPayload($variant, ['method' => 'pickup']);
+    $tooMany['items'] = array_fill(0, 51, ['variantId' => (string) $variant->id, 'quantity' => 1]);
+    $huge = deliveryPayload($variant, ['method' => 'pickup']);
+    $huge['items'][0]['quantity'] = 1001;
+
+    $this->postJson('/api/v1/checkout', $tooMany)->assertStatus(422)->assertJsonValidationErrors(['items']);
+    $this->postJson('/api/v1/checkout', $huge)->assertStatus(422)->assertJsonValidationErrors(['items.0.quantity']);
+    $this->assertDatabaseCount('orders', 0);
+});

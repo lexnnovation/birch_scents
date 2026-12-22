@@ -27,9 +27,19 @@ class PaystackWebhookController extends Controller
 
     public function handle(Request $request): JsonResponse
     {
+        $secret = (string) config('services.paystack.secret');
+
+        // Without a key the signature would be checked against an empty one,
+        // which anyone can compute. Paystack retries once the key is set.
+        if ($secret === '') {
+            Log::critical('Paystack webhook: PAYSTACK_SECRET_KEY is not set');
+
+            return response()->json(['message' => 'Not configured.'], 503);
+        }
+
         $rawBody = $request->getContent();
         $signature = $request->header('x-paystack-signature');
-        $expected = hash_hmac('sha512', $rawBody, config('services.paystack.secret'));
+        $expected = hash_hmac('sha512', $rawBody, $secret);
 
         if (! $signature || ! hash_equals($expected, $signature)) {
             Log::warning('Paystack webhook: invalid signature');

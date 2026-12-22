@@ -261,3 +261,14 @@ it('asks Paystack to retry when its record does not show the charge as successfu
     expect($payment->fresh()->status)->toBe(PaymentStatus::Pending);
     expect($order->fresh()->status)->toBe(OrderStatus::Pending);
 });
+
+it('refuses every webhook while the Paystack secret key is missing', function () {
+    config(['services.paystack.secret' => '']);
+    $body = json_encode(['event' => 'charge.success', 'data' => ['reference' => 'x']]);
+
+    // A signature made with an empty key, which anyone could compute.
+    $this->call('POST', '/api/v1/webhooks/paystack', [], [], [], [
+        'HTTP_X_PAYSTACK_SIGNATURE' => hash_hmac('sha512', $body, ''),
+        'CONTENT_TYPE' => 'application/json',
+    ], $body)->assertStatus(503);
+});

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -116,4 +117,15 @@ it('allows an admin user on an admin-gated route', function () {
     $token = signToken(baseClaims(['sub' => $supabaseId]));
 
     $this->withToken($token)->getJson('/__test/admin-only')->assertOk();
+});
+
+it('fetches the signing keys again at most once a minute for bad tokens', function () {
+    fakeJwks();
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->withToken(signToken(baseClaims(), kid: 'made-up-'.$i))->getJson('/api/v1/me')->assertStatus(401);
+    }
+
+    // One fetch to load the keys, one refresh, then no more downloads.
+    Http::assertSentCount(2);
 });

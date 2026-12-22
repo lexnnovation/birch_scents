@@ -69,7 +69,7 @@ Route::middleware(['auth.supabase', 'throttle:customer'])->group(function () {
 // Admin routes — full catalog visibility + writes. Prefix is deliberately
 // not "admin" — a less guessable path for a route with no login form to
 // brute-force in the first place (auth is Supabase, not Laravel).
-Route::prefix('bo')->middleware(['auth.supabase', 'admin'])->group(function () {
+Route::prefix('bo')->middleware(['auth.supabase', 'admin', 'throttle:admin'])->group(function () {
     Route::get('products', [AdminProductController::class, 'index']);
     Route::post('products', [AdminProductController::class, 'store']);
     Route::patch('products/{product}', [AdminProductController::class, 'update']);

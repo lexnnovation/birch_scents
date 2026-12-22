@@ -27,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // named so checkout's counter is separate from the general one.
         RateLimiter::for('customer', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
 
+        // The back office: generous for real admin work, but not unlimited.
+        RateLimiter::for('admin', fn (Request $request) => Limit::perMinute(120)->by('admin:'.($request->user()?->id ?: $request->ip())));
+
         // Each checkout attempt creates an order and calls Paystack, so it
         // gets a much tighter limit than ordinary reads. Guests are counted by
         // email, because mobile carriers put many shoppers behind one IP; the

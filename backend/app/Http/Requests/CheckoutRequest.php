@@ -26,9 +26,9 @@ class CheckoutRequest extends FormRequest
             // Paystack needs an email for every payment. A signed-in shopper's
             // account email is the fallback.
             'email' => [$this->user() ? 'nullable' : 'required', 'email', 'max:255'],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.variantId' => ['required', 'string', 'exists:product_variants,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
             // Name Your Price lines only: the customer's chosen unit price.
             // Checked against the variant's minimum in CheckoutService.
             'items.*.offerPesewas' => ['nullable', 'integer', 'min:1', 'max:'.OfferResult::MAX_PESEWAS],
