@@ -193,7 +193,7 @@ it('clamps stock at 0 instead of going negative when two orders oversell the las
     expect($orderB->fresh()->status)->toBe(OrderStatus::Paid);
 });
 
-it('does not fulfill when Paystack verification itself fails', function () {
+it('asks Paystack to retry, without fulfilling, when verification itself fails', function () {
     $variant = ProductVariant::factory()->create(['stock' => 10]);
     $order = Order::factory()->create(['status' => OrderStatus::Pending, 'total_pesewas' => 26500]);
     $payment = Payment::factory()->for($order)->create([
@@ -205,7 +205,58 @@ it('does not fulfill when Paystack verification itself fails', function () {
 
     Http::fake(['api.paystack.co/transaction/verify/*' => Http::response(['status' => false], 500)]);
 
-    postPaystackWebhook(chargeSuccessPayload('bs_ref_verify_down'))->assertOk();
+    postPaystackWebhook(chargeSuccessPayload('bs_ref_verify_down'))->assertStatus(503);
+
+    expect($payment->fresh()->status)->toBe(PaymentStatus::Pending);
+    expect($order->fresh()->status)->toBe(OrderStatus::Pending);
+});
+
+it('marks the order paid when Paystack retries after a failed verification', function () {
+    $variant = ProductVariant::factory()->create(['stock' => 10]);
+    $order = Order::factory()->create(['status' => OrderStatus::Pending, 'total_pesewas' => 26500]);
+    $order->items()->create([
+        'product_variant_id' => $variant->id,
+        'product_name' => 'Test Product',
+        'variant_label' => $variant->label,
+        'unit_price_pesewas' => 26500,
+        'quantity' => 1,
+        'line_total_pesewas' => 26500,
+    ]);
+    $payment = Payment::factory()->for($order)->create([
+        'status' => PaymentStatus::Pending,
+        'reference' => 'bs_ref_retry',
+        'amount_pesewas' => 26500,
+        'currency' => 'GHS',
+    ]);
+
+    // First delivery: Paystack's verify API is down.
+    Http::fake(['api.paystack.co/transaction/verify/*' => Http::sequence()
+        ->push(['status' => false], 500)
+        ->push(['status' => true, 'data' => ['reference' => 'bs_ref_retry', 'amount' => 26500, 'currency' => 'GHS', 'status' => 'success']])]);
+
+    postPaystackWebhook(chargeSuccessPayload('bs_ref_retry'))->assertStatus(503);
+    expect($order->fresh()->status)->toBe(OrderStatus::Pending);
+
+    // Paystack's retry goes through.
+    postPaystackWebhook(chargeSuccessPayload('bs_ref_retry'))->assertOk();
+
+    expect($payment->fresh()->status)->toBe(PaymentStatus::Success);
+    expect($order->fresh()->status)->toBe(OrderStatus::Paid);
+    expect($variant->fresh()->stock)->toBe(9);
+});
+
+it('asks Paystack to retry when its record does not show the charge as successful yet', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending, 'total_pesewas' => 26500]);
+    $payment = Payment::factory()->for($order)->create([
+        'status' => PaymentStatus::Pending,
+        'reference' => 'bs_ref_ongoing',
+        'amount_pesewas' => 26500,
+        'currency' => 'GHS',
+    ]);
+
+    fakePaystackVerify(['reference' => 'bs_ref_ongoing', 'amount' => 26500, 'currency' => 'GHS', 'status' => 'ongoing']);
+
+    postPaystackWebhook(chargeSuccessPayload('bs_ref_ongoing'))->assertStatus(503);
 
     expect($payment->fresh()->status)->toBe(PaymentStatus::Pending);
     expect($order->fresh()->status)->toBe(OrderStatus::Pending);

@@ -15,9 +15,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * The only place an order becomes `paid` (CLAUDE.md §9). Always returns 200
- * for a validly-signed event — even ones we don't act on — so Paystack stops
- * retrying; only a bad signature gets a 401.
+ * The only place an order becomes `paid` (CLAUDE.md §9). Returns 200 for a
+ * validly-signed event we have dealt with (or never will act on) so Paystack
+ * stops retrying, 401 for a bad signature, and 503 when we could not confirm
+ * the charge with Paystack yet: Paystack then sends the event again, so a paid
+ * order never stays stuck on pending. Replays are safe (see the row lock).
  */
 class PaystackWebhookController extends Controller
 {
@@ -57,13 +59,23 @@ class PaystackWebhookController extends Controller
         try {
             $verification = $this->paystackService->verifyTransaction($reference);
         } catch (PaystackException) {
-            Log::error('Paystack webhook: verification call failed', ['reference' => $reference]);
+            Log::error('Paystack webhook: verification call failed, asking Paystack to retry', ['reference' => $reference]);
 
-            return response()->json(['message' => 'ok']);
+            return response()->json(['message' => 'Verification unavailable, retry later.'], 503);
         }
 
-        if ($verification['status'] !== 'success'
-            || $verification['amountPesewas'] !== $payment->amount_pesewas
+        // The event says the charge succeeded but Paystack's own record does
+        // not agree yet: ask for the event again rather than drop it.
+        if ($verification['status'] !== 'success') {
+            Log::warning('Paystack webhook: charge not confirmed yet, asking Paystack to retry', [
+                'reference' => $reference,
+                'verifiedStatus' => $verification['status'],
+            ]);
+
+            return response()->json(['message' => 'Charge not confirmed yet, retry later.'], 503);
+        }
+
+        if ($verification['amountPesewas'] !== $payment->amount_pesewas
             || $verification['currency'] !== $payment->currency
         ) {
             Log::warning('Paystack webhook: verification mismatch — not fulfilling', [
