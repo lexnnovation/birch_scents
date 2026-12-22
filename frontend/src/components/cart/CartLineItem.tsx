@@ -66,7 +66,9 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
               type="button"
               aria-label="Decrease quantity"
               onClick={() => updateQty(key, item.quantity - 1)}
-              className="px-2.5 py-1.5"
+              // Stops at 1: the × removes an item, so one slip can't drop it.
+              disabled={item.quantity <= 1}
+              className="px-2.5 py-1.5 disabled:opacity-30"
             >
               <Minus className="size-3.5" />
             </button>
