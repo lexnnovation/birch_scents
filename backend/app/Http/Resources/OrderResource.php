@@ -20,6 +20,8 @@ class OrderResource extends JsonResource
             'totalPesewas' => $this->total_pesewas,
             'customerEmail' => $this->customer_email ?? $this->whenLoaded('user', fn () => $this->user?->email),
             'delivery' => [
+                'method' => $this->delivery_method->value,
+                'zone' => $this->delivery_zone,
                 'name' => $this->delivery_name,
                 'phone' => $this->delivery_phone,
                 'address' => $this->delivery_address,

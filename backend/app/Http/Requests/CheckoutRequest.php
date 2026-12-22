@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DeliveryMethod;
 use App\Enums\OfferResult;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CheckoutRequest extends FormRequest
 {
@@ -15,6 +17,11 @@ class CheckoutRequest extends FormRequest
 
     public function rules(): array
     {
+        // A checkout that names no method is the older storefront's: delivery
+        // at the old flat fee, address required.
+        $method = DeliveryMethod::tryFrom((string) $this->input('delivery.method'));
+        $address = $method === null || $method->needsAddress() ? 'required' : 'nullable';
+
         return [
             // Paystack needs an email for every payment. A signed-in shopper's
             // account email is the fallback.
@@ -32,14 +39,24 @@ class CheckoutRequest extends FormRequest
             'delivery' => ['required', 'array'],
             'delivery.name' => ['required', 'string', 'max:255'],
             'delivery.phone' => ['required', 'string', 'max:30'],
-            'delivery.address' => ['required', 'string', 'max:500'],
-            'delivery.city' => ['required', 'string', 'max:120'],
+            'delivery.method' => ['nullable', Rule::enum(DeliveryMethod::class)],
+            'delivery.zone' => [
+                Rule::requiredIf($method === DeliveryMethod::Delivery),
+                'nullable',
+                Rule::in(array_keys(config('checkout.delivery_zones'))),
+            ],
+            'delivery.address' => [$address, 'string', 'max:500'],
+            'delivery.city' => [$address, 'string', 'max:120'],
             'delivery.note' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
     public function messages(): array
     {
-        return ['items.*.offerPesewas.max' => OfferResult::MAX_MESSAGE];
+        return [
+            'items.*.offerPesewas.max' => OfferResult::MAX_MESSAGE,
+            'delivery.zone.required' => 'Choose your delivery area.',
+            'delivery.zone.in' => 'Choose your delivery area.',
+        ];
     }
 }

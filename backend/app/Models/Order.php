@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DeliveryMethod;
 use App\Enums\OrderStatus;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'subtotal_pesewas',
     'delivery_fee_pesewas',
     'total_pesewas',
+    'delivery_method',
+    'delivery_zone',
     'delivery_name',
     'delivery_phone',
     'delivery_address',
@@ -31,10 +34,14 @@ class Order extends Model
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
+    /** Matches the column default, so an order built in code has it too. */
+    protected $attributes = ['delivery_method' => 'delivery'];
+
     protected function casts(): array
     {
         return [
             'status' => OrderStatus::class,
+            'delivery_method' => DeliveryMethod::class,
             'subtotal_pesewas' => 'integer',
             'delivery_fee_pesewas' => 'integer',
             'total_pesewas' => 'integer',

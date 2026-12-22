@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\ProductVariantController as AdminProductVa
 use App\Http\Controllers\Api\V1\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\DeliveryOptionsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaystackWebhookController;
@@ -40,6 +41,7 @@ Route::middleware('throttle:300,1')->group(function () {
     Route::get('products', [CatalogController::class, 'products']);
     Route::get('products/{product}', [CatalogController::class, 'show']);
     Route::get('promotions/name-your-price', [PromotionController::class, 'nameYourPrice']);
+    Route::get('delivery-options', DeliveryOptionsController::class);
 });
 
 // Offers come straight from each shopper's browser, so they are limited per

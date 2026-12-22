@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DeliveryMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutFailedException;
@@ -91,7 +92,7 @@ class CheckoutService
                 ];
             }
 
-            $deliveryFee = config('checkout.delivery_fee_pesewas');
+            [$method, $zone, $deliveryFee] = $this->delivery($delivery);
             $total = $subtotal + $deliveryFee;
 
             // Lets the buyer, and nobody else, open this order without an account.
@@ -108,8 +109,10 @@ class CheckoutService
                 'total_pesewas' => $total,
                 'delivery_name' => $delivery['name'],
                 'delivery_phone' => $delivery['phone'],
-                'delivery_address' => $delivery['address'],
-                'delivery_city' => $delivery['city'],
+                'delivery_method' => $method,
+                'delivery_zone' => $zone,
+                'delivery_address' => $method->needsAddress() ? $delivery['address'] : null,
+                'delivery_city' => $method->needsAddress() ? $delivery['city'] : null,
                 'delivery_note' => $delivery['note'] ?? null,
             ]);
 
@@ -155,6 +158,30 @@ class CheckoutService
                 'accessCode' => $init['accessCode'],
             ];
         });
+    }
+
+    /**
+     * How the order is delivered, the area's name and the fee, from our own
+     * price list: the browser only says which option and area it chose.
+     *
+     * @return array{DeliveryMethod, ?string, int}
+     */
+    private function delivery(array $delivery): array
+    {
+        $method = DeliveryMethod::tryFrom($delivery['method'] ?? '');
+
+        if ($method === null) {
+            // The older storefront, which offered only delivery at a flat fee.
+            return [DeliveryMethod::Delivery, null, config('checkout.delivery_fee_pesewas')];
+        }
+
+        if ($method !== DeliveryMethod::Delivery) {
+            return [$method, null, 0];
+        }
+
+        $zone = config('checkout.delivery_zones')[$delivery['zone']];
+
+        return [$method, $zone['label'], $zone['fee_pesewas']];
     }
 
     /**
