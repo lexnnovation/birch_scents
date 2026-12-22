@@ -39,7 +39,13 @@ export function CartLineItem({ item, onNavigate }: { item: CartItem; onNavigate?
           >
             {item.productName}
           </Link>
-          <button aria-label="Remove item" onClick={() => remove(key)} className="shrink-0">
+          {/* type="button": checkout shows these lines inside its form. */}
+          <button
+            type="button"
+            aria-label="Remove item"
+            onClick={() => remove(key)}
+            className="shrink-0"
+          >
             <X className="text-muted-foreground hover:text-foreground size-4" />
           </button>
         </div>

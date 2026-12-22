@@ -13,6 +13,7 @@ import { getProfile } from "@/lib/api/account";
 import { getOrderByNumber } from "@/lib/api/orders";
 import type { ApiError, CartItem, DeliveryMethod, DeliveryZone, UserProfile } from "@/types";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
+import { CartLineItem } from "@/components/cart/CartLineItem";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +30,7 @@ type Form = {
   name: string;
   phone: string;
   email: string;
-  method: DeliveryMethod;
+  method: DeliveryMethod | "";
   zone: string;
   address: string;
   city: string;
@@ -113,7 +114,7 @@ function CheckoutForm({
     name: profile?.name ?? "",
     phone: profile?.phone ?? "",
     email: profile?.email ?? "",
-    method: "delivery",
+    method: "",
     zone: "",
     address: profile?.address ?? "",
     city: profile?.city ?? "",
@@ -125,9 +126,10 @@ function CheckoutForm({
 
   const subtotal = cartSubtotal(items);
   const isDelivery = form.method === "delivery";
-  const zone = zones.find((z) => z.id === form.zone);
+  // With a single area there is nothing to choose, so it is picked for them.
+  const zone = zones.length === 1 ? zones[0] : zones.find((z) => z.id === form.zone);
   // Shown only: the server works out the real fee from the chosen area.
-  const delivery = isDelivery ? (zone?.feePesewas ?? null) : 0;
+  const delivery = !form.method ? null : isDelivery ? (zone?.feePesewas ?? null) : 0;
   const total = subtotal + (delivery ?? 0);
   const cheapestZone = zones.length ? Math.min(...zones.map((z) => z.feePesewas)) : null;
 
@@ -142,6 +144,7 @@ function CheckoutForm({
     if (!/^[0-9+\s-]{7,}$/.test(form.phone.trim())) e.phone = "Enter a valid phone number";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = "Enter a valid email address";
+    if (!form.method) e.method = "Choose how you'd like to get your order";
     if (isDelivery) {
       if (!zone) e.zone = "Choose your delivery area";
       if (!form.address.trim()) e.address = "Enter your delivery address";
@@ -176,11 +179,12 @@ function CheckoutForm({
     }
     payAnyway.current = false;
 
+    if (!form.method) return;
     const deliveryDetails = {
       name: form.name,
       phone: form.phone,
       method: form.method,
-      zone: isDelivery ? form.zone : null,
+      zone: isDelivery && zone ? zone.id : null,
       address: isDelivery ? form.address : null,
       city: isDelivery ? form.city : null,
       note: form.note || null,
@@ -299,7 +303,10 @@ function CheckoutForm({
                       name="method"
                       value={m.value}
                       checked={checked}
-                      onChange={() => setForm((f) => ({ ...f, method: m.value }))}
+                      onChange={() => {
+                        setForm((f) => ({ ...f, method: m.value }));
+                        setErrors((e) => ({ ...e, method: undefined }));
+                      }}
                       className="accent-foreground mt-1 size-4 shrink-0"
                     />
                     <span className="min-w-0 flex-1">
@@ -315,58 +322,65 @@ function CheckoutForm({
                 );
               })}
             </div>
+            {errors.method && (
+              <p className="text-destructive mt-2 text-sm" role="alert">
+                {errors.method}
+              </p>
+            )}
           </fieldset>
 
           <div className="mt-6 grid gap-5">
             {isDelivery && (
               <>
-                <div>
-                  <Label id="zone-label">Delivery area</Label>
-                  {zones.length === 0 ? (
-                    <p className="text-destructive mt-1.5 text-sm" role="alert">
-                      We couldn&rsquo;t load the delivery areas. Please refresh the page, or choose
-                      Pickup or Book your own ride.
-                    </p>
-                  ) : (
-                    <Select
-                      value={form.zone}
-                      onValueChange={(value) => setForm((f) => ({ ...f, zone: value }))}
-                    >
-                      <SelectTrigger
-                        aria-labelledby="zone-label"
-                        aria-invalid={!!errors.zone}
-                        aria-describedby={errors.zone ? "zone-error" : undefined}
-                        className="bg-card mt-1.5 min-h-12 w-full rounded-xl px-3 py-2.5 text-left text-base whitespace-normal data-[size=default]:h-auto"
+                {zones.length !== 1 && (
+                  <div>
+                    <Label id="zone-label">Delivery area</Label>
+                    {zones.length === 0 ? (
+                      <p className="text-destructive mt-1.5 text-sm" role="alert">
+                        We couldn&rsquo;t load the delivery areas. Please refresh the page, or
+                        choose Pickup or Book your own ride.
+                      </p>
+                    ) : (
+                      <Select
+                        value={form.zone}
+                        onValueChange={(value) => setForm((f) => ({ ...f, zone: value }))}
                       >
-                        <SelectValue placeholder="Choose your area">
-                          {/* The fee is already in the option above and the summary. */}
-                          {zone?.label}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent position="popper" className="max-w-[calc(100vw-2rem)]">
-                        {zones.map((z) => (
-                          <SelectItem
-                            key={z.id}
-                            value={z.id}
-                            className="py-2.5 text-base [&>span:last-child]:w-full"
-                          >
-                            <span className="flex w-full items-start justify-between gap-4">
-                              <span className="whitespace-normal">{z.label}</span>
-                              <span className="shrink-0 font-semibold tabular-nums">
-                                {formatPesewas(z.feePesewas)}
+                        <SelectTrigger
+                          aria-labelledby="zone-label"
+                          aria-invalid={!!errors.zone}
+                          aria-describedby={errors.zone ? "zone-error" : undefined}
+                          className="bg-card mt-1.5 min-h-12 w-full rounded-xl px-3 py-2.5 text-left text-base whitespace-normal data-[size=default]:h-auto"
+                        >
+                          <SelectValue placeholder="Choose your area">
+                            {/* The fee is already in the option above and the summary. */}
+                            {zone?.label}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent position="popper" className="max-w-[calc(100vw-2rem)]">
+                          {zones.map((z) => (
+                            <SelectItem
+                              key={z.id}
+                              value={z.id}
+                              className="py-2.5 text-base [&>span:last-child]:w-full"
+                            >
+                              <span className="flex w-full items-start justify-between gap-4">
+                                <span className="whitespace-normal">{z.label}</span>
+                                <span className="shrink-0 font-semibold tabular-nums">
+                                  {formatPesewas(z.feePesewas)}
+                                </span>
                               </span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {errors.zone && (
-                    <p id="zone-error" className="text-destructive mt-1 text-xs">
-                      {errors.zone}
-                    </p>
-                  )}
-                </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {errors.zone && (
+                      <p id="zone-error" className="text-destructive mt-1 text-xs">
+                        {errors.zone}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <Field
                   id="address"
                   label="Delivery address"
@@ -396,20 +410,10 @@ function CheckoutForm({
 
         <aside className="border-border bg-secondary/40 h-fit rounded-2xl border p-6">
           <h2 className="font-heading text-lg font-bold">Order summary</h2>
-          <div className="mt-4 space-y-3">
+          {/* Same controls as the cart, so quantities can change here before paying. */}
+          <div className="mt-4 space-y-4">
             {items.map((i) => (
-              <div key={cartLineKey(i)} className="flex justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">
-                  {i.quantity} × {i.productName}{" "}
-                  <span className="text-xs">
-                    ({i.variantLabel}
-                    {i.isNameYourPrice && ", your price"})
-                  </span>
-                </span>
-                <span className="tabular-nums">
-                  {formatPesewas(i.unitPricePesewas * i.quantity)}
-                </span>
-              </div>
+              <CartLineItem key={cartLineKey(i)} item={i} />
             ))}
           </div>
           <div className="border-border mt-4 space-y-2 border-t pt-4 text-sm">
@@ -418,7 +422,9 @@ function CheckoutForm({
               label="Delivery"
               value={
                 delivery === null
-                  ? "Choose your area"
+                  ? form.method
+                    ? "Choose your area"
+                    : "Choose an option"
                   : delivery === 0
                     ? "Free"
                     : formatPesewas(delivery)

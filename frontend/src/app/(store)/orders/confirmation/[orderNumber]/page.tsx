@@ -132,7 +132,7 @@ function Confirmation() {
           {order.delivery.method === "pickup"
             ? "Pickup"
             : order.delivery.method === "own_ride"
-              ? "Your own ride"
+              ? "Your own delivery"
               : "Delivering to"}
         </p>
         <p className="font-semibold">{order.delivery.name}</p>
@@ -152,7 +152,7 @@ function Confirmation() {
           <p className="mt-2">
             {order.delivery.method === "pickup"
               ? "We'll call or WhatsApp you on this number when your order is ready to collect."
-              : "We'll call or WhatsApp you on this number when your order is ready. Then book an Uber or Yango to collect it, and pay the rider directly."}
+              : "We'll call or WhatsApp you on this number when your order is ready. Then book an Uber, Yango, Bolt or similar to collect it, and pay the rider directly."}
           </p>
         )}
         {order.delivery.note && (
