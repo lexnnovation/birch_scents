@@ -128,12 +128,33 @@ function Confirmation() {
       </div>
 
       <div className="border-border mt-6 rounded-2xl border p-6 text-sm">
-        <p className="eyebrow mb-2">Delivering to</p>
+        <p className="eyebrow mb-2">
+          {order.delivery.method === "pickup"
+            ? "Pickup"
+            : order.delivery.method === "own_ride"
+              ? "Your own ride"
+              : "Delivering to"}
+        </p>
         <p className="font-semibold">{order.delivery.name}</p>
         <p className="text-muted-foreground">{order.delivery.phone}</p>
-        <p className="text-muted-foreground">
-          {order.delivery.address}, {order.delivery.city}
-        </p>
+        {order.delivery.method === "delivery" ? (
+          <>
+            {order.delivery.address && (
+              <p className="text-muted-foreground">
+                {order.delivery.address}, {order.delivery.city}
+              </p>
+            )}
+            {order.delivery.zone && (
+              <p className="text-muted-foreground">Area: {order.delivery.zone}</p>
+            )}
+          </>
+        ) : (
+          <p className="mt-2">
+            {order.delivery.method === "pickup"
+              ? "We'll call or WhatsApp you on this number when your order is ready to collect."
+              : "We'll call or WhatsApp you on this number when your order is ready. Then book an Uber or Yango to collect it, and pay the rider directly."}
+          </p>
+        )}
         {order.delivery.note && (
           <p className="text-muted-foreground mt-1">Note: {order.delivery.note}</p>
         )}

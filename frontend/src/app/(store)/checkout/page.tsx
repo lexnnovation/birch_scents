@@ -7,20 +7,30 @@ import { toast } from "sonner";
 import { useCart, cartSubtotal, cartLineKey } from "@/stores/cart";
 import { useUser } from "@/lib/supabase/use-user";
 import { useHydrated } from "@/lib/use-hydrated";
-import { checkout, DELIVERY_FEE_PESEWAS } from "@/lib/api/checkout";
+import { checkout, getDeliveryZones } from "@/lib/api/checkout";
+import { DELIVERY_METHODS } from "@/lib/delivery";
 import { getProfile } from "@/lib/api/account";
 import { getOrderByNumber } from "@/lib/api/orders";
-import type { ApiError, CartItem, UserProfile } from "@/types";
+import type { ApiError, CartItem, DeliveryMethod, DeliveryZone, UserProfile } from "@/types";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatPesewas } from "@/lib/money";
 
 type Form = {
   name: string;
   phone: string;
   email: string;
+  method: DeliveryMethod;
+  zone: string;
   address: string;
   city: string;
   note: string;
@@ -33,6 +43,14 @@ export default function CheckoutPage() {
   const isSignedIn = !!user;
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  /** The rider's areas and fees; null while loading, [] if they failed to load. */
+  const [zones, setZones] = useState<DeliveryZone[] | null>(null);
+
+  useEffect(() => {
+    getDeliveryZones()
+      .then(setZones)
+      .catch(() => setZones([]));
+  }, []);
 
   // No account is needed to buy. For someone who is signed in, the form is
   // pre-filled from their saved profile. Fails soft on error — pre-fill is a
@@ -45,7 +63,7 @@ export default function CheckoutPage() {
       .finally(() => setProfileLoading(false));
   }, [isSignedIn]);
 
-  if (!hydrated || authLoading || (isSignedIn && profileLoading)) {
+  if (!hydrated || authLoading || (isSignedIn && profileLoading) || zones === null) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <p className="text-muted-foreground text-sm">Loading checkout…</p>
@@ -70,10 +88,18 @@ export default function CheckoutPage() {
   // Only mounts once hydrated (so the persisted store has already rehydrated)
   // and any profile fetch has settled — its initial form state can safely
   // read `profile` synchronously with no separate prefill effect needed.
-  return <CheckoutForm items={items} profile={profile} />;
+  return <CheckoutForm items={items} profile={profile} zones={zones} />;
 }
 
-function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProfile | null }) {
+function CheckoutForm({
+  items,
+  profile,
+  zones,
+}: {
+  items: CartItem[];
+  profile: UserProfile | null;
+  zones: DeliveryZone[];
+}) {
   const router = useRouter();
   const setPendingOrder = useCart((s) => s.setPendingOrder);
   const pendingOrderNumber = useCart((s) => s.pendingOrderNumber);
@@ -87,6 +113,8 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     name: profile?.name ?? "",
     phone: profile?.phone ?? "",
     email: profile?.email ?? "",
+    method: "delivery",
+    zone: "",
     address: profile?.address ?? "",
     city: profile?.city ?? "",
     note: "",
@@ -96,8 +124,12 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
   const [submitError, setSubmitError] = useState<{ message: string; status?: number } | null>(null);
 
   const subtotal = cartSubtotal(items);
-  const delivery = subtotal === 0 ? 0 : DELIVERY_FEE_PESEWAS;
-  const total = subtotal + delivery;
+  const isDelivery = form.method === "delivery";
+  const zone = zones.find((z) => z.id === form.zone);
+  // Shown only: the server works out the real fee from the chosen area.
+  const delivery = isDelivery ? (zone?.feePesewas ?? null) : 0;
+  const total = subtotal + (delivery ?? 0);
+  const cheapestZone = zones.length ? Math.min(...zones.map((z) => z.feePesewas)) : null;
 
   function set(key: keyof Form) {
     return (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -110,8 +142,11 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     if (!/^[0-9+\s-]{7,}$/.test(form.phone.trim())) e.phone = "Enter a valid phone number";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = "Enter a valid email address";
-    if (!form.address.trim()) e.address = "Enter your delivery address";
-    if (!form.city.trim()) e.city = "Enter your city";
+    if (isDelivery) {
+      if (!zone) e.zone = "Choose your delivery area";
+      if (!form.address.trim()) e.address = "Enter your delivery address";
+      if (!form.city.trim()) e.city = "Enter your town or city";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -144,8 +179,10 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
     const deliveryDetails = {
       name: form.name,
       phone: form.phone,
-      address: form.address,
-      city: form.city,
+      method: form.method,
+      zone: isDelivery ? form.zone : null,
+      address: isDelivery ? form.address : null,
+      city: isDelivery ? form.city : null,
       note: form.note || null,
     };
 
@@ -202,7 +239,7 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div>
-          <h2 className="font-heading text-lg font-bold">Delivery details</h2>
+          <h2 className="font-heading text-lg font-bold">Your details</h2>
           <div className="mt-5 grid gap-5">
             <Field
               id="name"
@@ -231,25 +268,126 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
               autoComplete="email"
               autoCapitalize="none"
             />
-            <Field
-              id="address"
-              label="Delivery address"
-              value={form.address}
-              onChange={set("address")}
-              error={errors.address}
-              autoComplete="street-address"
-            />
-            <Field
-              id="city"
-              label="City"
-              value={form.city}
-              onChange={set("city")}
-              error={errors.city}
-              autoComplete="address-level2"
-            />
+          </div>
+
+          <fieldset className="mt-10">
+            <legend className="font-heading text-lg font-bold">
+              How would you like to get it?
+            </legend>
+            <div className="mt-5 grid gap-3">
+              {DELIVERY_METHODS.map((m) => {
+                const checked = form.method === m.value;
+                const price =
+                  m.value !== "delivery"
+                    ? "Free"
+                    : zone
+                      ? formatPesewas(zone.feePesewas)
+                      : cheapestZone !== null
+                        ? `From ${formatPesewas(cheapestZone)}`
+                        : "";
+                return (
+                  <label
+                    key={m.value}
+                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                      checked
+                        ? "border-foreground bg-secondary/60"
+                        : "border-border hover:border-foreground/40"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="method"
+                      value={m.value}
+                      checked={checked}
+                      onChange={() => setForm((f) => ({ ...f, method: m.value }))}
+                      className="accent-foreground mt-1 size-4 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="font-semibold">{m.title}</span>
+                        <span className="shrink-0 text-sm font-semibold tabular-nums">{price}</span>
+                      </span>
+                      <span className="text-muted-foreground mt-1 block text-sm">
+                        {m.description}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="mt-6 grid gap-5">
+            {isDelivery && (
+              <>
+                <div>
+                  <Label id="zone-label">Delivery area</Label>
+                  {zones.length === 0 ? (
+                    <p className="text-destructive mt-1.5 text-sm" role="alert">
+                      We couldn&rsquo;t load the delivery areas. Please refresh the page, or choose
+                      Pickup or Book your own ride.
+                    </p>
+                  ) : (
+                    <Select
+                      value={form.zone}
+                      onValueChange={(value) => setForm((f) => ({ ...f, zone: value }))}
+                    >
+                      <SelectTrigger
+                        aria-labelledby="zone-label"
+                        aria-invalid={!!errors.zone}
+                        aria-describedby={errors.zone ? "zone-error" : undefined}
+                        className="bg-card mt-1.5 min-h-12 w-full rounded-xl px-3 py-2.5 text-left text-base whitespace-normal data-[size=default]:h-auto"
+                      >
+                        <SelectValue placeholder="Choose your area">
+                          {/* The fee is already in the option above and the summary. */}
+                          {zone?.label}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent position="popper" className="max-w-[calc(100vw-2rem)]">
+                        {zones.map((z) => (
+                          <SelectItem
+                            key={z.id}
+                            value={z.id}
+                            className="py-2.5 text-base [&>span:last-child]:w-full"
+                          >
+                            <span className="flex w-full items-start justify-between gap-4">
+                              <span className="whitespace-normal">{z.label}</span>
+                              <span className="shrink-0 font-semibold tabular-nums">
+                                {formatPesewas(z.feePesewas)}
+                              </span>
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {errors.zone && (
+                    <p id="zone-error" className="text-destructive mt-1 text-xs">
+                      {errors.zone}
+                    </p>
+                  )}
+                </div>
+                <Field
+                  id="address"
+                  label="Delivery address"
+                  value={form.address}
+                  onChange={set("address")}
+                  error={errors.address}
+                  autoComplete="street-address"
+                />
+                <Field
+                  id="city"
+                  label="Town or city"
+                  value={form.city}
+                  onChange={set("city")}
+                  error={errors.city}
+                  autoComplete="address-level2"
+                />
+              </>
+            )}
             <Field
               id="note"
-              label="Delivery note (optional)"
+              label={isDelivery ? "Delivery note (optional)" : "Note (optional)"}
               value={form.note}
               onChange={set("note")}
             />
@@ -276,7 +414,16 @@ function CheckoutForm({ items, profile }: { items: CartItem[]; profile: UserProf
           </div>
           <div className="border-border mt-4 space-y-2 border-t pt-4 text-sm">
             <Row label="Subtotal" value={formatPesewas(subtotal)} />
-            <Row label="Delivery" value={formatPesewas(delivery)} />
+            <Row
+              label="Delivery"
+              value={
+                delivery === null
+                  ? "Choose your area"
+                  : delivery === 0
+                    ? "Free"
+                    : formatPesewas(delivery)
+              }
+            />
             <div className="flex justify-between pt-2 text-base font-bold">
               <span>Total</span>
               <span className="tabular-nums">{formatPesewas(total)}</span>

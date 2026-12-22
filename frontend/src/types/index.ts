@@ -115,11 +115,38 @@ export interface OrderItem {
   imageUrl: string | null;
 }
 
+/** How an order reaches the customer. Pickup and own_ride are free. */
+export type DeliveryMethod = "pickup" | "delivery" | "own_ride";
+
+/** An area our rider delivers to (GET /delivery-options). */
+export interface DeliveryZone {
+  id: string;
+  label: string;
+  feePesewas: number;
+}
+
+/** What checkout sends. The server prices delivery from `method` and `zone`. */
 export interface DeliveryDetails {
   name: string;
   phone: string;
-  address: string;
-  city: string;
+  method: DeliveryMethod;
+  /** A DeliveryZone id; delivery only. */
+  zone: string | null;
+  /** Delivery only. */
+  address: string | null;
+  city: string | null;
+  note?: string | null;
+}
+
+/** An order's delivery as stored. */
+export interface OrderDelivery {
+  name: string;
+  phone: string;
+  method: DeliveryMethod;
+  /** The area's name, for delivery; null for older orders and the free options. */
+  zone: string | null;
+  address: string | null;
+  city: string | null;
   note?: string | null;
 }
 
@@ -144,7 +171,7 @@ export interface Order {
   deliveryFeePesewas: number;
   totalPesewas: number;
   customerEmail?: string | null;
-  delivery: DeliveryDetails;
+  delivery: OrderDelivery;
   items: OrderItem[];
   createdAt: string;
 }

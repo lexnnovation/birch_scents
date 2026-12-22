@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { ApiError, Order, OrderStatus } from "@/types";
 import { getAdminOrders, updateOrderStatus } from "@/lib/api/admin";
 import { formatPesewas } from "@/lib/money";
+import { DELIVERY_METHOD_TASK } from "@/lib/delivery";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { ADMIN_PAGE_SIZE } from "./AdminListControls";
 import { OrderStatusBadge } from "@/components/order/OrderStatusBadge";
@@ -138,7 +139,14 @@ export function AdminOrders() {
                           <td className="text-muted-foreground px-4 py-3">
                             {formatDate(o.createdAt)}
                           </td>
-                          <td className="text-muted-foreground px-4 py-3">{o.delivery.name}</td>
+                          <td className="text-muted-foreground px-4 py-3">
+                            {o.delivery.name}
+                            {o.delivery.method !== "delivery" && (
+                              <span className="text-foreground block text-xs font-semibold">
+                                {o.delivery.method === "pickup" ? "Pickup" : "Own ride"}
+                              </span>
+                            )}
+                          </td>
                           <td className="px-4 py-3 tabular-nums">
                             {formatPesewas(o.totalPesewas)}
                           </td>
@@ -259,14 +267,22 @@ export function AdminOrders() {
                     Delivery
                   </p>
                   <div className="text-sm">
+                    <p className="mb-2 font-semibold">
+                      {DELIVERY_METHOD_TASK[selected.delivery.method]}
+                    </p>
                     <p className="font-medium">{selected.delivery.name}</p>
                     <p className="text-muted-foreground">{selected.delivery.phone}</p>
                     {selected.customerEmail && (
                       <p className="text-muted-foreground break-all">{selected.customerEmail}</p>
                     )}
-                    <p className="text-muted-foreground">
-                      {selected.delivery.address}, {selected.delivery.city}
-                    </p>
+                    {selected.delivery.address && (
+                      <p className="text-muted-foreground">
+                        {selected.delivery.address}, {selected.delivery.city}
+                      </p>
+                    )}
+                    {selected.delivery.zone && (
+                      <p className="text-muted-foreground">Area: {selected.delivery.zone}</p>
+                    )}
                     {selected.delivery.note && (
                       <p className="text-muted-foreground mt-1 italic">
                         “{selected.delivery.note}”
