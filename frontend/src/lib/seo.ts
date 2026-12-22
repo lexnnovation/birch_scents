@@ -47,7 +47,7 @@ export function storeJsonLd() {
         logo: absolute("/icon.png"),
         slogan: "Inhale and Feel the Difference",
         description:
-          "Luxury home fragrance from Accra, Ghana: FDA-approved reed diffusers, room and fabric sprays and fragrance oils, delivered across Ghana.",
+          "Ghana's leading premium home fragrance brand. Discover FDA-approved, long-lasting reed diffusers, room and fabric sprays, fragrance oils and humidifiers.",
         address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
         areaServed: { "@type": "Country", name: "Ghana" },
         currenciesAccepted: "GHS",
