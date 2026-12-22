@@ -32,7 +32,7 @@ async function getOfferProducts(): Promise<Product[]> {
   }
 }
 
-/** One chip per category + size, e.g. "Reed Diffusers · 100ml", scents A–Z. */
+/** One chip per category + size, e.g. "Reed Diffusers · 100ml": scents in stock A–Z, then sold-out ones. */
 function groupOffers(products: Product[]): OfferGroup[] {
   const groups = new Map<string, OfferGroup>();
   for (const product of products) {
@@ -52,7 +52,11 @@ function groupOffers(products: Product[]): OfferGroup[] {
   return [...groups.values()]
     .map((g) => ({
       ...g,
-      items: g.items.sort((a, b) => a.product.name.localeCompare(b.product.name)),
+      items: g.items.sort(
+        (a, b) =>
+          Number(b.variant.stock > 0) - Number(a.variant.stock > 0) ||
+          a.product.name.localeCompare(b.product.name),
+      ),
     }))
     .sort(
       (a, b) =>
