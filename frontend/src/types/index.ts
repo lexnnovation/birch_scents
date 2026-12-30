@@ -60,14 +60,9 @@ export interface Product {
   variants: ProductVariant[];
 }
 
-/**
- * When a time-limited promotion runs. ISO 8601 UTC; the end is inclusive. It is
- * open only while `isOn`; `startsAt` is the advertised date.
- */
-export interface PromotionWindow {
+/** Whether Name Your Price is taking offers: switched on and off by hand. */
+export interface NameYourPriceStatus {
   isOn: boolean;
-  startsAt: string;
-  endsAt: string;
 }
 
 /** The server's answer to a Name Your Price offer. */

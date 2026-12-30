@@ -6,32 +6,28 @@ use App\Enums\OfferResult;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\NameYourPriceOfferRequest;
 use App\Services\CatalogCache;
-use App\Services\NameYourPriceWindow;
 use Illuminate\Http\JsonResponse;
 
-/** Public promo timing, and answers to Name Your Price offers. */
+/** Whether Name Your Price is open, and answers to Name Your Price offers. */
 class PromotionController extends Controller
 {
-    public function nameYourPrice(NameYourPriceWindow $window): JsonResponse
+    public function nameYourPrice(): JsonResponse
     {
         return response()->json(['data' => [
-            'isOn' => $window->isOn(),
-            'startsAt' => $window->startsAt()->toIso8601ZuluString(),
-            'endsAt' => $window->endsAt()->toIso8601ZuluString(),
+            'isOn' => config('promotions.name_your_price.on'),
         ]])->header('Cache-Control', 'public, max-age=60, s-maxage=60');
     }
 
     /**
-     * Answers an offer without revealing the minimum. Only during the sale, so
+     * Answers an offer without revealing the minimum. Only while it is open, so
      * nobody can work the minimum out beforehand. This is guidance for the
      * shopper: CheckoutService checks the price again before charging it.
      */
     public function offer(
         NameYourPriceOfferRequest $request,
-        NameYourPriceWindow $window,
         CatalogCache $catalog,
     ): JsonResponse {
-        abort_unless($window->isOpen(), 409, 'Name Your Price is not open right now.');
+        abort_unless(config('promotions.name_your_price.on'), 409, 'Name Your Price is not open right now.');
 
         $minimum = $catalog->minimumOffer($request->validated('variantId'));
         abort_if($minimum === null, 409, 'This one is no longer on Name Your Price. Please choose another scent.');

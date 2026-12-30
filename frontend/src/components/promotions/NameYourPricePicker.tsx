@@ -72,13 +72,10 @@ export function NameYourPricePicker({
   groups,
   initialType,
   initialScent,
-  opensLabel,
 }: {
   groups: OfferGroup[];
   initialType?: string;
   initialScent?: string;
-  /** While the sale is closed: everything works except buying, and the button says this. */
-  opensLabel?: string;
 }) {
   const startGroup = groups.find((g) => g.key === initialType) ?? groups[0];
   const startItem =
@@ -134,7 +131,7 @@ export function NameYourPricePicker({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (opensLabel || soldOut || checking) return;
+    if (soldOut || checking) return;
 
     const amount = parseCedisToPesewas(text);
     if (!amount) {
@@ -194,7 +191,6 @@ export function NameYourPricePicker({
     reply,
     checking,
     soldOut,
-    opensLabel,
     productName: product.name,
   };
 
@@ -427,7 +423,6 @@ function OfferForm({
   reply,
   checking,
   soldOut,
-  opensLabel,
   productName,
   className,
 }: {
@@ -438,7 +433,6 @@ function OfferForm({
   reply: Reply | null;
   checking: boolean;
   soldOut: boolean;
-  opensLabel?: string;
   productName: string;
   className?: string;
 }) {
@@ -464,7 +458,7 @@ function OfferForm({
               placeholder="Enter your offer"
               inputMode="decimal"
               autoComplete="off"
-              disabled={soldOut || opensLabel !== undefined}
+              disabled={soldOut}
               readOnly={checking}
               aria-invalid={reply?.tone === "error"}
               aria-describedby={`${id}-reply`}
@@ -511,11 +505,11 @@ function OfferForm({
           type="submit"
           variant="cta"
           size="pill"
-          disabled={soldOut || checking || opensLabel !== undefined}
+          disabled={soldOut || checking}
           className="mt-3 h-12 w-full gap-2"
         >
           {checking && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {opensLabel ?? (soldOut ? "Sold out" : checking ? "Checking" : "Submit offer")}
+          {soldOut ? "Sold out" : checking ? "Checking" : "Submit offer"}
         </Button>
       )}
     </form>

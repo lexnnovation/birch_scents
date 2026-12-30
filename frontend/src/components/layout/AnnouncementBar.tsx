@@ -7,13 +7,14 @@ const FALLBACK: Announcement = {
 };
 
 /**
- * Slim bar above the header. It shows the running promotions, the same ones
- * as /promotions, and falls back to the delivery line when none are on.
+ * Slim bar above the header. It shows the running promotions (not ended ones)
+ * and falls back to the delivery line when none are on.
  */
 export async function AnnouncementBar() {
   // A failed promotions read must never take the whole storefront down.
   const promotions = await getActivePromotions().catch(() => []);
-  const messages: Announcement[] = promotions.map((p) => ({
+  const running = promotions.filter((p) => !p.isEnded);
+  const messages: Announcement[] = running.map((p) => ({
     text: p.announcement,
     href: p.promotion.href,
   }));

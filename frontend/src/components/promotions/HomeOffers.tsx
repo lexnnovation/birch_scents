@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/Reveal";
 import { BannerPicture } from "./BannerPicture";
 
-/** The running promotions side by side on the homepage. Nothing when none are on. */
+/** The promotions side by side on the homepage. Nothing when none are on. */
 export function HomeOffers({ promotions }: { promotions: PromotionTeaser[] }) {
   if (promotions.length === 0) return null;
 
@@ -25,7 +25,9 @@ export function HomeOffers({ promotions }: { promotions: PromotionTeaser[] }) {
               href={p.href}
               className="group focus-visible:ring-ring relative flex min-h-80 flex-col justify-end overflow-hidden rounded-3xl p-6 text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none md:min-h-96 md:p-8"
             >
-              <BannerPicture image={p.image} sizes="(min-width: 768px) 590px, 100vw" />
+              <div className={cn("absolute inset-0", p.isEnded && "scale-105 blur-sm grayscale")}>
+                <BannerPicture image={p.image} sizes="(min-width: 768px) 590px, 100vw" />
+              </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/5" />
               <div className="relative">
                 <p className="text-brand text-xs font-semibold tracking-[0.14em] uppercase">

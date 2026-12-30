@@ -24,7 +24,6 @@ class CheckoutService
 {
     public function __construct(
         private readonly PaystackService $paystackService,
-        private readonly NameYourPriceWindow $nameYourPriceWindow,
     ) {}
 
     /**
@@ -189,7 +188,7 @@ class CheckoutService
     {
         $name = "{$variant->product->name} ({$variant->label})";
 
-        if (! $this->nameYourPriceWindow->isOpen()) {
+        if (! config('promotions.name_your_price.on')) {
             throw new CheckoutFailedException("The Name Your Price Sales Promo is not open right now, so {$name} can't be bought at a price you choose. Please remove it from your cart.");
         }
 

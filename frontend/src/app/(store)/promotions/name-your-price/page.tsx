@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getNameYourPriceWindow, getProducts } from "@/lib/api";
-import {
-  endsInLabel,
-  formatDayMonth,
-  formatWeekdayDayMonth,
-  formatWindowRange,
-  windowStatus,
-} from "@/lib/promotions";
+import { getNameYourPriceStatus, getProducts } from "@/lib/api";
 import type { Product } from "@/types";
 import { NameYourPricePicker, type OfferGroup } from "@/components/promotions/NameYourPricePicker";
 
@@ -65,13 +58,12 @@ function groupOffers(products: Product[]): OfferGroup[] {
 }
 
 export default async function NameYourPricePage({ searchParams }: Props) {
-  const [{ type, scent }, products, window] = await Promise.all([
+  const [{ type, scent }, products, { isOn }] = await Promise.all([
     searchParams,
     getOfferProducts(),
-    getNameYourPriceWindow(),
+    getNameYourPriceStatus(),
   ]);
   const groups = groupOffers(products);
-  const status = windowStatus(window);
 
   return (
     <section className="mx-auto max-w-310 px-4 py-16 md:px-8 md:py-20">
@@ -85,11 +77,7 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         / <span aria-current="page">Name Your Price Sales Promo</span>
       </nav>
       <div className="mb-10 max-w-2xl">
-        <p className="eyebrow">
-          {status === "live"
-            ? `${formatWindowRange(window)} · ${endsInLabel(window)}`
-            : formatWindowRange(window)}
-        </p>
+        <p className="eyebrow">{isOn ? "Limited offer" : "This promo has ended"}</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Name Your Price Sales Promo</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
           Choose a type, make your pick, then tell us what you would like to pay. If we accept your
@@ -97,46 +85,36 @@ export default async function NameYourPricePage({ searchParams }: Props) {
         </p>
       </div>
 
-      {status === "upcoming" && groups.length > 0 && (
-        <p
-          role="status"
-          className="border-brand/40 bg-brand/10 mb-10 rounded-2xl border px-5 py-4 text-sm"
-        >
-          <strong className="font-semibold">A preview.</strong> The Name Your Price Sales Promo
-          opens on {formatWeekdayDayMonth(window.startsAt)} and runs until{" "}
-          {formatWeekdayDayMonth(window.endsAt)}. Look around and choose your favourites now.
-        </p>
-      )}
-
-      {status === "paused" && groups.length > 0 && (
-        <p
-          role="status"
-          className="border-brand/40 bg-brand/10 mb-10 rounded-2xl border px-5 py-4 text-sm"
-        >
-          The Name Your Price Sales Promo is not open right now. Please check back soon.
-        </p>
-      )}
-
-      {status === "ended" || groups.length === 0 ? (
+      {groups.length === 0 ? (
         <div className="border-border rounded-2xl border p-10 text-center">
-          <p className="text-muted-foreground">This offer has ended. Thank you for joining us.</p>
+          <p className="text-muted-foreground">There is nothing on this offer right now.</p>
           <Link href="/promotions" className="mt-4 inline-block text-sm font-semibold underline">
             See other promotions
           </Link>
         </div>
       ) : (
-        <NameYourPricePicker
-          groups={groups}
-          initialType={type}
-          initialScent={scent}
-          opensLabel={
-            status === "upcoming"
-              ? `Opens ${formatDayMonth(window.startsAt)}`
-              : status === "paused"
-                ? "Not open right now"
-                : undefined
-          }
-        />
+        <div className="relative">
+          {/* Ended: still on show, but blurred, and inert so nothing can be typed or tapped. */}
+          <div inert={!isOn} className={isOn ? undefined : "opacity-60 blur-sm select-none"}>
+            <NameYourPricePicker groups={groups} initialType={type} initialScent={scent} />
+          </div>
+          {!isOn && (
+            <div className="absolute inset-0 z-50 px-2 pt-20">
+              <div
+                role="status"
+                className="border-border bg-background sticky top-32 mx-auto max-w-md rounded-3xl border p-8 text-center shadow-lg"
+              >
+                <p className="font-heading text-2xl font-extrabold">This promo has ended</p>
+                <p className="text-muted-foreground mt-2 leading-relaxed">
+                  We are no longer taking offers. Thank you for joining us.
+                </p>
+                <Link href="/shop" className="mt-4 inline-block text-sm font-semibold underline">
+                  Shop all fragrances
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </section>
   );

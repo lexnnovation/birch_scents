@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getActivePromotions, promotionHighlight } from "@/lib/promotions";
 import { getCategoryImage } from "@/lib/placeholder";
+import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/Reveal";
 import { BANNER_IMAGE_CLASS, BannerPicture } from "@/components/promotions/BannerPicture";
 
@@ -40,7 +41,7 @@ export default async function PromotionsPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:gap-8">
-          {active.map(({ promotion: p, products, eyebrow, cta }, i) => {
+          {active.map(({ promotion: p, products, isEnded, eyebrow, cta }, i) => {
             const cover = products[0];
             const fallback = cover.imageUrl ?? getCategoryImage(cover.categorySlug);
             const highlight = promotionHighlight(products);
@@ -51,18 +52,22 @@ export default async function PromotionsPage() {
                   className="group focus-visible:ring-ring relative block overflow-hidden rounded-3xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   <div className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]">
-                    {p.image ? (
-                      <BannerPicture image={p.image} priority={i === 0} />
-                    ) : (
-                      <Image
-                        src={fallback}
-                        alt=""
-                        fill
-                        priority={i === 0}
-                        sizes="(min-width: 1240px) 1180px, 100vw"
-                        className={BANNER_IMAGE_CLASS}
-                      />
-                    )}
+                    <div
+                      className={cn("absolute inset-0", isEnded && "scale-105 blur-sm grayscale")}
+                    >
+                      {p.image ? (
+                        <BannerPicture image={p.image} priority={i === 0} />
+                      ) : (
+                        <Image
+                          src={fallback}
+                          alt=""
+                          fill
+                          priority={i === 0}
+                          sizes="(min-width: 1240px) 1180px, 100vw"
+                          className={BANNER_IMAGE_CLASS}
+                        />
+                      )}
+                    </div>
                     {/* Bottom fade on mobile, left fade from sm up: keeps the
                         white copy at 4.5:1 over any photo. */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/5 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/45 sm:to-transparent" />

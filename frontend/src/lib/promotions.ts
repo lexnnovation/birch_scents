@@ -1,9 +1,8 @@
 import { cache } from "react";
-import { getNameYourPriceWindow, getProducts, type GetProductsParams } from "@/lib/api";
-import { ordinal } from "@/lib/dates";
+import { getNameYourPriceStatus, getProducts, type GetProductsParams } from "@/lib/api";
 import { discountPercent, formatPesewas } from "@/lib/money";
 import { getCategoryImage } from "@/lib/placeholder";
-import type { Product, PromotionWindow } from "@/types";
+import type { NameYourPriceStatus, Product } from "@/types";
 
 /**
  * Every promotion on /promotions. A promotion shows only while it has at
@@ -17,9 +16,7 @@ export interface Promotion {
   description: string;
   href: string;
   /**
-   * The announcement bar line, given the promotion's active products. A
-   * time-limited promotion builds its own from its dates (see
-   * getActivePromotions), so this is for the others.
+   * The announcement bar line, given the promotion's active products.
    */
   announcement?: (products: Product[]) => string;
   /**
@@ -29,8 +26,8 @@ export interface Promotion {
   image?: { desktop: string; mobile: string };
   /** Which products belong to this promotion. */
   query: GetProductsParams;
-  /** For a time-limited promotion: when it runs. It disappears once ended. */
-  getWindow?: () => Promise<PromotionWindow>;
+  /** For a promotion with an on/off switch. While off it still shows, blurred and marked as ended. */
+  getStatus?: () => Promise<NameYourPriceStatus>;
 }
 
 /**
@@ -52,7 +49,8 @@ export const PROMOTIONS: Promotion[] = [
     href: "/promotions/name-your-price",
     image: { desktop: "/hero/2-desktop.webp", mobile: "/hero/2-mobile.webp" },
     query: { nameYourPrice: true },
-    getWindow: getNameYourPriceWindow,
+    announcement: () => "Name Your Price Sales Promo: choose your own price on selected scents",
+    getStatus: getNameYourPriceStatus,
   },
   {
     slug: "birch-combos",
@@ -67,75 +65,14 @@ export const PROMOTIONS: Promotion[] = [
   },
 ];
 
-/* ----------------------------- Sale windows ----------------------------- */
-
-export type WindowStatus = "upcoming" | "live" | "paused" | "ended";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-// Promotions run on Accra time, which is GMT all year: UTC calendar days are
-// Accra calendar days, so plain UTC arithmetic below is correct.
-const ACCRA_DATE = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "Africa/Accra",
-});
-
-/** The weekday, ordinal day and month of an instant, on Accra time. */
-function accraParts(iso: string) {
-  const parts = ACCRA_DATE.formatToParts(new Date(iso));
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return { weekday: part("weekday"), day: ordinal(Number(part("day"))), month: part("month") };
-}
-
-/**
- * The switch decides when a promotion is live, not the start date. While off it
- * is "upcoming" through its advertised opening day, and "paused" after that.
- */
-export function windowStatus(w: PromotionWindow, now = Date.now()): WindowStatus {
-  if (now > Date.parse(w.endsAt)) return "ended";
-  if (w.isOn) return "live";
-  // Accra is on UTC all year, so UTC days are Accra days.
-  return Math.floor(now / DAY_MS) <= Math.floor(Date.parse(w.startsAt) / DAY_MS)
-    ? "upcoming"
-    : "paused";
-}
-
-/** "20th December" */
-export function formatDayMonth(iso: string): string {
-  const { day, month } = accraParts(iso);
-  return `${day} ${month}`;
-}
-
-/** "Sunday 20th December" */
-export function formatWeekdayDayMonth(iso: string): string {
-  const { weekday, day, month } = accraParts(iso);
-  return `${weekday} ${day} ${month}`;
-}
-
-/** "20th–27th December", or "30th December – 2nd January" across months. */
-export function formatWindowRange(w: PromotionWindow): string {
-  const start = accraParts(w.startsAt);
-  const end = accraParts(w.endsAt);
-  return start.month === end.month
-    ? `${start.day}–${end.day} ${end.month}`
-    : `${start.day} ${start.month} – ${end.day} ${end.month}`;
-}
-
-/** "Ends today" / "Ends tomorrow" / "Ends in 3 days", by calendar day. */
-export function endsInLabel(w: PromotionWindow, now = Date.now()): string {
-  const days = Math.floor(Date.parse(w.endsAt) / DAY_MS) - Math.floor(now / DAY_MS);
-  if (days <= 0) return "Ends today";
-  return days === 1 ? "Ends tomorrow" : `Ends in ${days} days`;
-}
-
 /* --------------------------- Active promotions -------------------------- */
 
 export interface ActivePromotion {
   promotion: Promotion;
   products: Product[];
-  /** The banner label: the dates for a time-limited promotion. */
+  /** Switched off: its banner stays, blurred and marked as ended. */
+  isEnded: boolean;
+  /** The banner label. */
   eyebrow: string;
   cta: string;
   /** The line for the announcement bar above the header. */
@@ -144,48 +81,25 @@ export interface ActivePromotion {
 
 /**
  * Promotions to show, in the order listed above: each needs at least one
- * active product, and a time-limited one must not have ended. Cached
- * per request, as the announcement bar and the page often both ask for it.
+ * active product. Cached per request, as the announcement bar and the page often both ask for it.
  */
 export const getActivePromotions = cache(async (): Promise<ActivePromotion[]> => {
   const results = await Promise.all(
     PROMOTIONS.map(async (promotion): Promise<ActivePromotion | null> => {
-      const [page, window] = await Promise.all([
+      const [page, status] = await Promise.all([
         getProducts({ ...promotion.query, perPage: 100 }),
-        promotion.getWindow?.(),
+        promotion.getStatus?.(),
       ]);
       if (page.data.length === 0) return null;
-      const base = { promotion, products: page.data };
-      if (!window) {
-        return {
-          ...base,
-          eyebrow: promotion.eyebrow,
-          cta: "View offer",
-          announcement: promotion.announcement?.(page.data) ?? promotion.title,
-        };
-      }
-
-      switch (windowStatus(window)) {
-        case "ended":
-          return null;
-        case "upcoming":
-          return {
-            ...base,
-            eyebrow: `Starts ${formatDayMonth(window.startsAt)}`,
-            cta: "Preview offer",
-            announcement: `${promotion.title}: choose your own price on selected scents, from ${formatDayMonth(window.startsAt)}`,
-          };
-        // Paused still shows: the sale stays on the site until it ends, and
-        // its own page says when offers are not being taken.
-        case "paused":
-        case "live":
-          return {
-            ...base,
-            eyebrow: `${formatWindowRange(window)} · ${endsInLabel(window)}`,
-            cta: "View offer",
-            announcement: `${promotion.title}: choose your own price on selected scents, until ${formatDayMonth(window.endsAt)}`,
-          };
-      }
+      const isEnded = status !== undefined && !status.isOn;
+      return {
+        promotion,
+        products: page.data,
+        isEnded,
+        eyebrow: isEnded ? "This promo has ended" : promotion.eyebrow,
+        cta: isEnded ? "View promo" : "View offer",
+        announcement: promotion.announcement?.(page.data) ?? promotion.title,
+      };
     }),
   );
   return results.filter((r): r is ActivePromotion => r !== null);
@@ -196,21 +110,23 @@ export interface PromotionTeaser {
   slug: string;
   title: string;
   description: string;
+  isEnded: boolean;
   eyebrow: string;
   cta: string;
   href: string;
   image: { desktop: string; mobile: string };
 }
 
-/** Every running promotion, ready for the homepage. Never takes the page down. */
+/** Every promotion, ended ones included, ready for the homepage. Never takes the page down. */
 export async function getPromotionTeasers(): Promise<PromotionTeaser[]> {
   const active = await getActivePromotions().catch(() => []);
-  return active.map(({ promotion: p, products: [cover], eyebrow, cta }) => {
+  return active.map(({ promotion: p, products: [cover], isEnded, eyebrow, cta }) => {
     const photo = cover.imageUrl ?? getCategoryImage(cover.categorySlug);
     return {
       slug: p.slug,
       title: p.title,
       description: p.description,
+      isEnded,
       eyebrow,
       cta,
       href: p.href,

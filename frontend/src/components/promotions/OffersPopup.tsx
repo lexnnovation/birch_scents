@@ -35,8 +35,9 @@ function seenRecently(offers: string): boolean {
  */
 export function OffersPopup({ promotions }: { promotions: PromotionTeaser[] }) {
   const [open, setOpen] = useState(false);
-  // The button wording changes when a sale opens, so that counts as new too.
-  const offers = promotions.map((p) => `${p.slug}:${p.cta}`).join("|");
+  // Ended promotions stay on the pages but are not worth interrupting for.
+  const running = promotions.filter((p) => !p.isEnded);
+  const offers = running.map((p) => p.slug).join("|");
 
   useEffect(() => {
     if (!offers || seenRecently(offers)) return;
@@ -63,7 +64,7 @@ export function OffersPopup({ promotions }: { promotions: PromotionTeaser[] }) {
           <DialogDescription>Tap an offer to see more.</DialogDescription>
         </DialogHeader>
         <ul className="grid gap-3">
-          {promotions.map((p) => (
+          {running.map((p) => (
             <li key={p.slug}>
               <Link
                 href={p.href}
